@@ -41,6 +41,13 @@ test.describe("Checkouts brasileiros", () => {
     await expect(row).toContainText("Kiwify");
     await expect(row).toContainText("R$ 147,90");
     await expect(row).toContainText(MOCK.campaign.name);
+
+    // A 1ª venda aprovada de verdade tira o selo beta desse checkout, e só dele.
+    await page.goto("/integracoes");
+    await expect(page.getByRole("option", { name: "Kiwify", exact: true })).toBeAttached();
+    await expect(page.getByRole("option", { name: "Hotmart (beta)" })).toBeAttached();
+    await page.getByRole("link", { name: /Kiwify loja/ }).click();
+    await expect(page.getByText("Kiwify · beta")).toHaveCount(0);
   });
 
   test("CK-2 modo capturar guarda o evento e mostra o conteúdo", async ({ page, request }) => {

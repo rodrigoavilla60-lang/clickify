@@ -9,6 +9,7 @@ import { PlatformLogo } from "@/components/platform-logo";
 import { CopyField, SubmitButton } from "@/components/client";
 import { deleteWebhook, sendTestOrder } from "../../actions";
 import { HOTMART_PARAMS, isPlatform, PLATFORMS } from "@/lib/platforms";
+import { provenPlatforms } from "@/lib/orders";
 
 export const metadata = { title: "Webhook" };
 
@@ -40,6 +41,7 @@ export default async function WebhookPage({ params, searchParams }: {
   if (!hook) notFound();
   const platform = isPlatform(hook.platform) ? hook.platform : "generic";
   const info = PLATFORMS[platform];
+  const beta = !!info.beta && !(await provenPlatforms(ws.id)).includes(platform);
   const events = await query<{ id: string; received_at: string; processed_at: string | null; error: string | null; payload: unknown }>(
     `select id, received_at, processed_at, error, payload from webhook_events
      where webhook_id = $1 order by received_at desc limit 10`,
@@ -55,7 +57,7 @@ export default async function WebhookPage({ params, searchParams }: {
     <>
       <p className="mb-2 text-sm"><Link href="/integracoes" className="text-muted hover:text-text">← Checkouts</Link></p>
       <div className="mb-3"><PlatformLogo id={hook.platform} size={44} /></div>
-      <PageHeader title={hook.name} subtitle={`${info.label}${info.beta ? " · beta" : ""}`} />
+      <PageHeader title={hook.name} subtitle={`${info.label}${beta ? " · beta" : ""}`} />
       {sp.teste && <Notice tone="success">Venda de teste registrada. Veja em <Link className="underline" href="/vendas">Vendas</Link>.</Notice>}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">

@@ -8,20 +8,21 @@ import { createWebhook, type WebhookState } from "../actions";
 
 const ORDER: CheckoutPlatform[] = ["shopify", "kiwify", "hotmart", "yampi", "eduzz", "generic", "capture"];
 
-export function NewWebhookForm() {
+export function NewWebhookForm({ proven }: { proven: string[] }) {
   const [state, action] = useActionState<WebhookState, FormData>(createWebhook, {});
   const [platform, setPlatform] = useState<CheckoutPlatform>("shopify");
   const info = PLATFORMS[platform];
+  const isBeta = (p: CheckoutPlatform) => !!PLATFORMS[p].beta && !proven.includes(p);
   return (
     <form action={action} className="space-y-4" noValidate>
       <div>
         <Label htmlFor="platform">Plataforma</Label>
         <Select id="platform" name="platform" value={platform} onChange={(e) => setPlatform(e.target.value as CheckoutPlatform)}>
           {ORDER.map((p) => (
-            <option key={p} value={p}>{PLATFORMS[p].label}{PLATFORMS[p].beta ? " (beta)" : ""}</option>
+            <option key={p} value={p}>{PLATFORMS[p].label}{isBeta(p) ? " (beta)" : ""}</option>
           ))}
         </Select>
-        {info.beta && (
+        {isBeta(platform) && (
           <p className="mt-1 text-xs text-warning">
             Beta: feita a partir da documentação da {info.label}. Confira se a 1ª venda real aparece certinha em Vendas.
           </p>

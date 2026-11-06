@@ -29,6 +29,16 @@ function dedupeKey(platform: CheckoutPlatform, payload: Record<string, unknown>,
 
 export const MAX_BODY = 256 * 1024;
 
+// Checkouts que já entregaram uma venda aprovada nesta conta: neles o selo "beta" some.
+// "Simular uma venda" grava como generic, então não conta.
+export async function provenPlatforms(workspaceId: string): Promise<string[]> {
+  const rows = await query<{ platform: string }>(
+    "select distinct platform from orders where workspace_id = $1 and status = 'approved'",
+    [workspaceId],
+  );
+  return rows.map((r) => r.platform);
+}
+
 // sendPixel = false nos pedidos de teste do botão "Enviar pedido de teste": não são vendas de verdade.
 export async function upsertOrder(workspaceId: string, webhookId: string | null, platform: string, o: NormalizedOrder, sendPixel = true) {
   const current = await one<{ id: string; status: OrderStatus }>(

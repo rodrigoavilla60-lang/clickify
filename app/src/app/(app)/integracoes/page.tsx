@@ -7,31 +7,37 @@ import { Card, EmptyState, PageHeader } from "@/components/ui";
 import { ConnectionsNav } from "@/components/client";
 import { PlatformLogo } from "@/components/platform-logo";
 import { NewWebhookForm } from "./new-webhook-form";
-import { PLATFORMS, type CheckoutPlatform } from "@/lib/platforms";
+import { isPlatform, PLATFORMS, type CheckoutPlatform } from "@/lib/platforms";
+import { provenPlatforms } from "@/lib/orders";
 
 export const metadata = { title: "Checkouts" };
 
 const PLATFORM = Object.fromEntries(Object.entries(PLATFORMS).map(([k, v]) => [k, v.label])) as Record<CheckoutPlatform, string>;
 
 // Faixa de logos: o que já conecta. Os "beta" foram feitos pela documentação e esperam a 1ª venda real.
-const SUPPORTED = [
+const SUPPORTED: { id: string; label: string; note?: string }[] = [
   { id: "shopify", label: "Shopify" },
-  { id: "kiwify", label: "Kiwify", note: "beta" },
-  { id: "hotmart", label: "Hotmart", note: "beta" },
-  { id: "yampi", label: "Yampi", note: "beta" },
-  { id: "eduzz", label: "Eduzz", note: "beta" },
+  { id: "kiwify", label: "Kiwify" },
+  { id: "hotmart", label: "Hotmart" },
+  { id: "yampi", label: "Yampi" },
+  { id: "eduzz", label: "Eduzz" },
   { id: "cartpanda", label: "Cartpanda", note: "em breve" },
   { id: "generic", label: "Outro checkout (webhook)" },
 ];
 
 export default async function Integracoes() {
   const { ws } = await requireWorkspace();
-  const hooks = await query<{ id: string; name: string; platform: keyof typeof PLATFORM; last_event_at: string | null; orders: number }>(
-    `select w.id, w.name, w.platform, w.last_event_at,
-       (select count(*) from orders o where o.webhook_id = w.id)::int as orders
-     from webhooks w where w.workspace_id = $1 order by w.created_at`,
-    [ws.id],
-  );
+  const [hooks, proven] = await Promise.all([
+    query<{ id: string; name: string; platform: keyof typeof PLATFORM; last_event_at: string | null; orders: number }>(
+      `select w.id, w.name, w.platform, w.last_event_at,
+         (select count(*) from orders o where o.webhook_id = w.id)::int as orders
+       from webhooks w where w.workspace_id = $1 order by w.created_at`,
+      [ws.id],
+    ),
+    provenPlatforms(ws.id),
+  ]);
+  const noteOf = (s: (typeof SUPPORTED)[number]) =>
+    s.note ?? (isPlatform(s.id) && PLATFORMS[s.id].beta && !proven.includes(s.id) ? "beta" : null);
   return (
     <>
       <ConnectionsNav />
@@ -41,7 +47,7 @@ export default async function Integracoes() {
           <span key={s.id} className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface py-1.5 pl-1.5 pr-3 text-sm">
             <PlatformLogo id={s.id} size={26} />
             {s.label}
-            {s.note && <span className="text-xs text-muted">{s.note}</span>}
+            {noteOf(s) && <span className="text-xs text-muted">{noteOf(s)}</span>}
           </span>
         ))}
       </section>
@@ -73,7 +79,7 @@ export default async function Integracoes() {
         </Card>
         <Card>
           <h2 className="mb-4 text-sm font-semibold">Novo webhook</h2>
-          <NewWebhookForm />
+          <NewWebhookForm proven={proven} />
         </Card>
       </div>
     </>

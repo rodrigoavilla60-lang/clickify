@@ -23,6 +23,7 @@ export interface MatchData {
   client_user_agent?: string;
   fbc?: string;
   fbp?: string;
+  source_url?: string; // vira event_source_url; não vai dentro de user_data
 }
 
 const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -78,6 +79,8 @@ export function matchData(emailHash: string | null, b: Buyer | undefined, at: Da
   const fbc = fbcFrom(b, at);
   if (fbc) m.fbc = fbc;
   if (b.fbp && /^fb\.\d\.\d+\.\d+$/.test(b.fbp)) m.fbp = b.fbp;
+  // Sem a query: ela pode trazer dados do comprador, e o Meta só precisa da página.
+  if (b.url && /^https?:\/\//i.test(b.url)) m.source_url = b.url.split(/[?#]/)[0].slice(0, 500);
   return m;
 }
 
@@ -85,7 +88,7 @@ export function matchData(emailHash: string | null, b: Buyer | undefined, at: Da
 const FIELD_LABEL: Record<keyof MatchData, string> = {
   em: "e-mail", ph: "telefone", fn: "nome", ln: "sobrenome", ct: "cidade", st: "estado", zp: "CEP",
   country: "país", external_id: "CPF/CNPJ", client_ip_address: "IP", client_user_agent: "navegador",
-  fbc: "clique do anúncio", fbp: "cookie do pixel",
+  fbc: "clique do anúncio", fbp: "cookie do pixel", source_url: "página da compra",
 };
 
 export function matchFields(m: MatchData): string[] {
@@ -110,8 +113,9 @@ export interface CapiEvent {
   event_name: "Purchase";
   event_time: number;
   event_id: string;
-  action_source: "website";
-  user_data: MatchData;
+  action_source: "website" | "other";
+  event_source_url?: string;
+  user_data: Omit<MatchData, "source_url">;
   custom_data: { currency: string; value: number; order_id: string; content_name?: string };
 }
 
@@ -120,12 +124,17 @@ export interface CapiEvent {
 export function purchaseEvent(o: PurchaseInput, m: MatchData, now = new Date()): CapiEvent {
   // O Meta recusa eventos com mais de 7 dias ou no futuro.
   const t = Math.min(o.approvedAt.getTime(), now.getTime());
+  // O Meta exige página e navegador em eventos "website". Muitos checkouts não mandam os dois:
+  // nesse caso o evento vai como "other", em vez de ser recusado ou declarar o que não sabemos.
+  const { source_url, ...user } = m;
+  const web = !!(source_url && user.client_user_agent);
   return {
     event_name: "Purchase",
     event_time: Math.floor(t / 1000),
     event_id: o.externalId,
-    action_source: "website",
-    user_data: m,
+    action_source: web ? "website" : "other",
+    ...(web ? { event_source_url: source_url } : {}),
+    user_data: user,
     custom_data: {
       currency: o.currency.toUpperCase(),
       value: Math.round(o.amountCents) / 100,

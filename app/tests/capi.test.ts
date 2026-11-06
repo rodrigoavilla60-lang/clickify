@@ -59,7 +59,13 @@ test("evento de compra: id do pedido como event_id, valor em reais, nunca no fut
   assert.equal(e.custom_data.value, 197.9);
   assert.equal(e.custom_data.currency, "BRL");
   assert.equal(e.event_time, Math.floor(at.getTime() / 1000));
-  assert.equal(e.action_source, "website");
+  assert.equal(e.action_source, "other"); // sem página e navegador, não pode ser website
+  assert.equal(e.event_source_url, undefined);
+  const w = purchaseEvent({ externalId: "P", amountCents: 100, currency: "BRL", productName: null, approvedAt: at },
+    matchData("h", { userAgent: "Mozilla", url: "https://loja.com/obrigado?email=a@b.com" }, at), at);
+  assert.equal(w.action_source, "website");
+  assert.equal(w.event_source_url, "https://loja.com/obrigado");
+  assert.equal("source_url" in w.user_data, false);
 });
 
 test("compra com mais de 7 dias não vai; ID do pixel só com dígitos", () => {

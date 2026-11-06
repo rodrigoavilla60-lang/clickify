@@ -51,7 +51,9 @@ export function toDateBr(v: unknown, tz = "-03:00"): Date | null {
 function buyer(o: unknown, paths: Partial<Record<keyof Buyer, string[]>>): Buyer {
   const out: Buyer = {};
   for (const [k, ps] of Object.entries(paths) as [keyof Buyer, string[]][]) out[k] = str(first(o, ...ps));
-  if (!out.fbclid) out.fbclid = fbclidFromUrl(first(o, "url", "checkout_url", "TrackingParameters.url"));
+  const url = first(o, "url", "checkout_url", "TrackingParameters.url");
+  if (!out.fbclid) out.fbclid = fbclidFromUrl(url);
+  out.url = str(url);
   return out;
 }
 

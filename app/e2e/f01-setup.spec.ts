@@ -69,7 +69,7 @@ test.describe("F01 primeira configuração até a 1ª venda atribuída", () => {
     await page.goto("/vendas");
     await expect(page.getByRole("row", { name: /PED-1/ })).toContainText("Reembolsada");
     await page.goto("/dashboard");
-    await expect(page.getByRole("region", { name: "Indicadores principais" }).getByText("Faturamento", { exact: true }).first().locator("../..")).toContainText("R$ 0,00");
+    await expect(page.getByRole("region", { name: "Indicadores principais" }).locator("section").filter({ hasText: "Faturamento" }).first()).toContainText("R$ 0,00");
   });
 
   test("F01-E2 venda sem UTM vira não atribuída", async ({ page, request }) => {

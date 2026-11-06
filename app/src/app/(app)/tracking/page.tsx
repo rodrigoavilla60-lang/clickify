@@ -63,7 +63,7 @@ export default async function Tracking() {
                           <p className="font-medium">{s.name}</p>
                           <p className="text-xs text-muted">
                             {s.visitors} visitantes · {s.clicks} cliques com atribuição
-                            {s.last_click_at ? ` · último clique ${dateTime(s.last_click_at)}` : " · sem cliques ainda"}
+                            {s.last_click_at ? ` · último clique ${dateTime(s.last_click_at, ws.timezone)}` : " · sem cliques ainda"}
                           </p>
                         </div>
                         <form action={deleteTrackingSite}>

@@ -140,6 +140,7 @@ export default async function Pixel() {
                 criptografados (hash), mais IP e navegador. O Clickify nunca guarda esses dados em claro e apaga até o hash depois de 8 dias.</li>
               <li>O número do pedido vai como identificador do evento. Se o checkout também dispara o pixel do navegador com esse número,
                 o Meta junta os dois e conta uma compra só.</li>
+              <li>Quando o checkout manda a página e o navegador do comprador, a compra vai como evento do site. Sem esses dados, vai como "outro", porque o Meta não aceita evento do site sem eles.</li>
               <li>Falhou? O Clickify tenta de novo uma vez por dia, até 5 vezes. Compras com mais de 7 dias o Meta não aceita.</li>
             </ul>
           </details>

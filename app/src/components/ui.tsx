@@ -35,9 +35,9 @@ export function Card({ className = "", ...rest }: ComponentProps<"section">) {
 
 // "ⓘ" com a explicação da métrica. Só CSS: abre no mouse e no foco do teclado, e o texto fica
 // ligado ao botão (aria-describedby) para leitor de tela.
-let tipSeq = 0;
 export function InfoTip({ label, children }: { label: string; children: ReactNode }) {
-  const id = `dica-${label.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-")}-${tipSeq++ % 1000}`;
+  // Só do nome da métrica: um contador daria um id no servidor e outro no navegador.
+  const id = `dica-${label.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-")}`;
   return (
     <span className="group relative inline-flex shrink-0">
       <button type="button" aria-label={`O que é ${label}?`} aria-describedby={id}

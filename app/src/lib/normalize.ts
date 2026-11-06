@@ -28,6 +28,7 @@ export interface Buyer {
   fbc?: string | null; // cookie _fbc
   fbp?: string | null; // cookie _fbp
   fbclid?: string | null;
+  url?: string | null; // página da compra
 }
 
 export interface NormalizedOrder extends Utms {
@@ -197,7 +198,7 @@ function genericBuyer(p: Record<string, unknown>) {
     name: pick("name", "customer_name"), phone: pick("phone"), city: pick("city"), state: pick("state"),
     zip: pick("zip", "zipcode"), country: pick("country"), document: pick("document", "cpf"),
     ip: pick("ip", "client_ip"), userAgent: pick("user_agent"), fbc: pick("fbc"), fbp: pick("fbp"),
-    fbclid: pick("fbclid") ?? fbclidFromUrl(p.url),
+    fbclid: pick("fbclid") ?? fbclidFromUrl(p.url), url: str(p.url),
   };
 }
 
@@ -245,7 +246,7 @@ function shopifyBuyer(p: Record<string, unknown>, notes: Record<string, unknown>
     phone: str(p.phone) ?? str(c.phone) ?? str(a.phone), city: str(a.city), state: str(a.province_code ?? a.province),
     zip: str(a.zip), country: str(a.country_code), ip: str(p.browser_ip ?? cd.browser_ip),
     userAgent: str(cd.user_agent), fbc: str(notes._fbc ?? notes.fbc), fbp: str(notes._fbp ?? notes.fbp),
-    fbclid: fbclidFromUrl(p.landing_site),
+    fbclid: fbclidFromUrl(p.landing_site), url: str(p.order_status_url ?? p.landing_site),
   };
 }
 

@@ -10,7 +10,7 @@ import { ButtonLink, Card, InfoTip } from "./ui";
 export function FunnelCard({ counts, hasAccounts, className = "" }: { counts: FunnelCounts; hasAccounts: boolean; className?: string }) {
   const f = buildFunnel(counts);
   return (
-    <Card className={`flex flex-col ${className}`} aria-labelledby="funil-titulo">
+    <Card className={`flex flex-col p-4 md:p-5 ${className}`} aria-labelledby="funil-titulo">
       <div className="mb-4 flex items-start justify-between gap-2">
         <div>
           <h2 id="funil-titulo" className="text-sm font-semibold">Funil de conversão</h2>
@@ -70,7 +70,7 @@ function Circuit({ f, idle = false }: { f: Funnel; idle?: boolean }) {
   const traces = circuit(f.steps.map((s, i) => (i === 0 || idle ? 1 : s.ofFirst)));
   const dot = (x: number, y: number) => `M${x},${y} h0`;
   return (
-    <svg className={`pointer-events-none absolute inset-x-0 top-12 h-44 w-full ${idle ? "opacity-25" : ""}`} viewBox={`0 0 ${n * COL} ${H}`} preserveAspectRatio="none" aria-hidden>
+    <svg className={`pointer-events-none absolute inset-x-0 top-12 h-36 w-full ${idle ? "opacity-25" : ""}`} viewBox={`0 0 ${n * COL} ${H}`} preserveAspectRatio="none" aria-hidden>
       <defs>
         <linearGradient id="trilha-cor" gradientUnits="userSpaceOnUse" x1="0" x2={n * COL} y1="0" y2="0">
           <stop offset="0" stopColor="var(--color-brand-mint)" />
@@ -115,9 +115,9 @@ function FunnelFlow({ f, idle = false }: { f: Funnel; idle?: boolean }) {
       {f.steps.map((s, i) => {
         const isLeak = f.leak?.to.key === s.key;
         return (
-          <li key={s.key} className={`relative flex flex-col items-center text-center ${i > 0 ? "border-l border-border" : ""}`}>
+          <li key={s.key} className={`relative flex flex-col items-center text-center ${i > 0 ? "border-l border-dashed border-border-input" : ""}`}>
             <span className={`flex h-12 items-start px-1 text-xs font-semibold leading-tight ${isLeak ? "text-warning" : "text-text"}`} title={s.hint}>{s.label}</span>
-            <span className="flex h-44 items-center">
+            <span className="flex h-36 items-center">
               <span className="rounded-md bg-bg/85 px-2 py-0.5 text-sm font-bold tabular-nums text-text">
                 {idle ? "—" : i === 0 ? "100%" : percent(s.ofFirst)}
               </span>

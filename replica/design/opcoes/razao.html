@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clickify · Razão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+:root { --ground:#f2f5f2; --card:#fff; --ink:#111716; --muted:#5a6663; --border:#e2e7e4; --rule:#edf0ee; --control:#c6cecb;
+  --hue:#12977c; --neg:#c32f47; --money:#111716; --primary:#111716; --on-primary:#fff; --trace:#cfd8d4; --grade:#d5dcd9;
+  --p1:#3c4644; --p2:#79857f; --p3:#a9b3af; --p4:#cfd6d3;
+  --face:"Geist",Inter,system-ui,sans-serif; --figure:"Geist Mono",ui-monospace,monospace; --radius:10px; --btn:8px; --gap:16px; }
+#app { display: grid; grid-template-columns: 232px minmax(0,1fr); min-height: 100vh; }
+aside { padding: 22px 12px; }
+.brand { padding: 0 10px; }
+.ws { padding: 2px 10px 18px 46px; color: var(--muted); font-size: 12px; }
+nav a { display: flex; align-items: center; gap: 10px; height: 32px; margin-bottom: 2px; padding: 0 10px; border-radius: 8px; color: var(--muted); }
+nav a:hover { color: var(--ink); }
+nav a.on { background: #e3e8e5; color: var(--ink); }
+main { padding: 28px 32px 20px 12px; }
+@media (max-width: 1000px) {
+  #app { grid-template-columns: minmax(0,1fr); }
+  aside { display: flex; align-items: center; height: 48px; padding: 0 16px; }
+  .ws, nav { display: none; }
+  main { padding: 12px 16px 24px; }
+}
+</style></head>
+<body><div id="app"></div><script src="mock.js"></script><script>render("razao")</script></body></html>

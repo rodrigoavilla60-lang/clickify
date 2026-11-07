@@ -28,7 +28,7 @@ export async function TopBar({ user, ws }: { user: User; ws: Workspace }) {
   const label = p.next === null ? "Todas as conquistas batidas" : `Próxima conquista: ${shortMoney(p.next)}`;
 
   return (
-    <div className="grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-border px-4 md:px-8">
+    <div className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 md:pl-2 md:pr-4">
       <span aria-hidden />
       <Link href="/hoje" aria-label="Clickify, ir para Hoje" className="rounded-md px-2 py-1 hover:opacity-90">
         <Logo size="xl" />
@@ -42,8 +42,8 @@ export async function TopBar({ user, ws }: { user: User; ws: Workspace }) {
               <b>{shortMoney(p.total)}</b>
               <span className="text-muted"> / {p.next === null ? "tudo batido" : shortMoney(p.next)}</span>
             </span>
-            <span className="h-1.5 w-40 overflow-hidden rounded-full bg-surface-2" aria-hidden>
-              <span className="block h-full rounded-full bg-gradient-to-r from-brand-mint to-brand-green" style={{ width: `${Math.max(2, p.pct * 100)}%` }} />
+            <span className="h-1.5 w-40 overflow-hidden rounded-full bg-bg" aria-hidden>
+              <span className="block h-full rounded-full bg-brand-green" style={{ width: `${Math.max(2, p.pct * 100)}%` }} />
             </span>
           </span>
         </>
@@ -78,7 +78,7 @@ export async function TopBar({ user, ws }: { user: User; ws: Workspace }) {
             <span className="block max-w-40 truncate text-sm font-semibold leading-tight">{user.name}</span>
             <span className="block text-xs leading-tight text-muted">Dono da conta</span>
           </span>
-          <span aria-hidden className="flex size-9 items-center justify-center rounded-full bg-accent text-sm font-bold text-on-accent">{initials}</span>
+          <span aria-hidden className="flex size-9 items-center justify-center rounded-full bg-brand-petrol text-sm font-semibold text-white">{initials}</span>
         </>
       }>
         <p className="truncate text-sm font-semibold" title={user.name}>{user.name}</p>

@@ -4,7 +4,7 @@ import { one } from "@/lib/db";
 import { syncIfStale } from "@/lib/sync";
 import { resolvePeriod } from "@/lib/period";
 import {
-  breakdowns, dailySeries, derive, filterOptions, fixedCostFor, funnelCounts, NO_SOURCE, spendIsTotal, totals, trackingRows,
+  breakdowns, dailySeries, derive, filterOptions, fixedCostFor, funnelCounts, levelRows, NO_SOURCE, spendIsTotal, totals, trackingRows,
   type Filters, type PaymentSlice,
 } from "@/lib/metrics";
 import { PLATFORMS, isPlatform } from "@/lib/platforms";
@@ -14,7 +14,7 @@ import { int, money, percent, ratio } from "@/lib/format";
 import { ButtonLink, Card, Notice, PageHeader } from "@/components/ui";
 import { PeriodPicker } from "@/components/period-picker";
 import { getDashboardLayout } from "@/lib/dashboard";
-import { DashboardKpis, type MetricDatum } from "./kpis";
+import { DashboardKpis, type MetricDatum, type SplitPart } from "./kpis";
 
 export const metadata = { title: "Resumo" };
 
@@ -51,6 +51,25 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const incomplete = !setup?.accounts || !setup?.hooks;
   const profitTone = d.profit > 0 ? "text-success" : d.profit < 0 ? "text-danger" : "";
   const layout = await getDashboardLayout(ws.id);
+
+  // Campanhas com movimento, da que mais deu lucro à que mais deu prejuízo. Com filtro de produto,
+  // checkout ou fonte não dá para separar o gasto, então a lista só aparece sem filtro.
+  const camps = filtered ? [] : (await levelRows(ws, "campaign", period.from, period.to))
+    .filter((r) => r.spend > 0 || r.sales > 0)
+    .map((r) => ({ ...r, profit: derive(ws, r.revenue, r.spend, r.sales, r.productCost).profit }))
+    .sort((a, b) => b.profit - a.profit);
+  const worst = camps.length && camps[camps.length - 1].profit < 0 ? camps[camps.length - 1] : null;
+  const shown = camps.length > 5 ? [...camps.slice(0, worst ? 4 : 5), ...(worst ? [worst] : [])] : camps;
+
+  // De cada R$ 100 faturados. A parte que fica é o resto, para a soma dar R$ 100 na tela.
+  const share = (c: number) => Math.round((c / d.revenue) * 10000);
+  const costs = d.revenue > 0 ? d.lines.filter((l) => l.amount > 0).sort((a, b) => b.amount - a.amount) : [];
+  const split: SplitPart[] | null = d.revenue > 0 ? [
+    ...costs.map((l) => ({ label: l.label, cents: share(l.amount), share: l.amount })),
+    ...(d.profit >= 0 ? [{ label: "Fica com você", cents: 10000 - costs.reduce((s, l) => s + share(l.amount), 0), share: d.profit, keep: true }] : []),
+  ] : null;
+  const overspent = d.revenue > 0 && d.profit < 0 ? money(costs.reduce((s, l) => s + share(l.amount), 0)) : null;
+  const dates = period.from === period.to ? period.from.split("-").reverse().join("/") : `${period.from.split("-").reverse().join("/")} a ${period.to.split("-").reverse().join("/")}`;
   const metrics: MetricDatum[] = [
     {
       key: "receita", label: "Faturamento", value: money(t.revenue), small: false,
@@ -105,8 +124,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader title="Resumo" subtitle={`${ws.name} · ${period.from === period.to ? period.from.split("-").reverse().join("/") : `${period.from.split("-").reverse().join("/")} a ${period.to.split("-").reverse().join("/")}`}`}
-        actions={<PeriodPicker current={period.key} base="/dashboard" keep={keep} />} />
+      <PageHeader title="Resumo"
+        subtitle={worst
+          ? <><b className="font-medium text-text">{worst.name}</b> gastou {money(worst.spend)} e teve prejuízo de {money(-worst.profit)} no período.</>
+          : `${ws.name} · ${dates}`}
+        actions={<><PeriodPicker current={period.key} base="/dashboard" keep={keep} /><ButtonLink href="/hoje">Ver decisões de hoje</ButtonLink></>} />
       <FilterBar period={period.key} options={options} filters={filters} />
       {spendIsTotal(filters) && (
         <Notice tone="info">
@@ -124,7 +146,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         metrics={metrics}
         initialOrder={layout.order}
         initialHidden={layout.hidden}
-        funnel={<FunnelCard counts={funnel} hasAccounts={!!setup?.accounts} className="col-span-2 lg:row-span-3" />}
+        funnel={<FunnelCard counts={funnel} hasAccounts={!!setup?.accounts} />}
+        split={split}
+        overspent={overspent}
       />
 
       {t.unattributed > 0 && (
@@ -134,21 +158,26 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </p>
       )}
 
+      {(shown.length > 0 || series.length > 0) && (
+        <div className={`mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 ${shown.length > 0 && series.length > 0 ? "lg:grid-cols-2" : ""}`}>
+          {shown.length > 0 && <CampaignsCard rows={shown} total={camps.length} period={period.key} />}
+          {series.length > 0 && (
+            <Card className="p-4 md:p-5">
+              <h2 className="mb-3 text-sm font-semibold">Faturamento x gasto por dia</h2>
+              <Bars data={series.map((s) => ({ date: s.date, revenue: Number(s.revenue), spend: Number(s.spend) }))} />
+            </Card>
+          )}
+        </div>
+      )}
+
       <TrackingCard rows={tracking} period={period.key} />
 
-      <section aria-label="De onde vêm as vendas" className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-3">
+      <section aria-label="De onde vêm as vendas" className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
         <SliceCard title="Vendas por produto" empty="Nenhuma venda aprovada no período." rows={parts.products.map((s) => ({ ...s, label: s.key }))} />
         <SliceCard title="Vendas por fonte" empty="Nenhuma venda aprovada no período."
           rows={parts.sources.map((s) => ({ ...s, label: s.key === NO_SOURCE ? "Sem UTM" : s.key }))} />
         <PaymentCard rows={parts.payments} />
       </section>
-
-      {series.length > 0 && (
-        <Card className="mt-6">
-          <h2 className="mb-4 text-sm font-semibold">Faturamento x gasto por dia</h2>
-          <Bars data={series.map((s) => ({ date: s.date, revenue: Number(s.revenue), spend: Number(s.spend) }))} />
-        </Card>
-      )}
 
       {t.revenue === 0 && t.spend === 0 && !incomplete && (
         <Card className="mt-6 text-center">
@@ -194,10 +223,50 @@ function FilterBar({ period, options, filters }: {
         <option value={NO_SOURCE}>Sem UTM</option>
       </select>
       <div className="col-span-2 flex gap-2 sm:col-span-1">
-        <button type="submit" className="h-9 flex-1 rounded-md bg-surface-2 px-3 text-sm font-semibold border border-border hover:border-border-input">Filtrar</button>
+        <button type="submit" className="h-9 flex-1 rounded-md bg-surface px-3 text-sm font-medium border border-border-input hover:border-muted">Filtrar</button>
         {active && <Link href={`/dashboard?p=${period}`} className="inline-flex h-9 items-center px-2 text-sm text-muted hover:text-text">Limpar</Link>}
       </div>
     </form>
+  );
+}
+
+function CampaignsCard({ rows, total, period }: {
+  rows: { externalId: string; name: string; spend: number; sales: number; profit: number }[]; total: number; period: string;
+}) {
+  return (
+    <Card className="p-4 md:p-5" aria-labelledby="campanhas-titulo">
+      <div className="mb-2 flex items-baseline justify-between gap-3">
+        <h2 id="campanhas-titulo" className="text-sm font-semibold">Campanhas</h2>
+        <Link href={`/campanhas?p=${period}`} className="text-xs text-muted hover:text-text">Ver {total === 1 ? "a campanha" : `as ${int(total)}`}</Link>
+      </div>
+      <table className="w-full text-sm">
+        <thead className="text-left text-xs text-muted">
+          <tr>
+            <th scope="col" className="pb-2 font-normal">Campanha</th>
+            <th scope="col" className="hidden pb-2 pl-3 text-right font-normal sm:table-cell">Gasto</th>
+            <th scope="col" className="hidden pb-2 pl-3 text-right font-normal sm:table-cell">Vendas</th>
+            <th scope="col" className="pb-2 pl-3 text-right font-normal">Lucro</th>
+            <th scope="col" className="w-0 pb-2"><span className="sr-only">Ação</span></th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {rows.map((r) => (
+            <tr key={r.externalId}>
+              <th scope="row" className="w-1/2 max-w-0 py-2 text-left font-normal">
+                <span className="block truncate" title={r.name}>{r.name}</span>
+                <span className="block text-xs text-muted sm:hidden">{money(r.spend)} · {int(r.sales)} {r.sales === 1 ? "venda" : "vendas"}</span>
+              </th>
+              <td className="hidden whitespace-nowrap py-2 pl-3 text-right tabular-nums text-muted sm:table-cell">{money(r.spend)}</td>
+              <td className="hidden py-2 pl-3 text-right tabular-nums text-muted sm:table-cell">{int(r.sales)}</td>
+              <td className={`whitespace-nowrap py-2 pl-3 text-right font-medium tabular-nums ${r.profit < 0 ? "text-danger" : ""}`}>{money(r.profit)}</td>
+              <td className="py-1 pl-3 text-right">
+                {r.profit < 0 && <Link href="/hoje" className="text-xs font-medium underline" aria-label={`Decidir sobre ${r.name}`}>Decidir</Link>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Card>
   );
 }
 
@@ -267,11 +336,15 @@ function Bars({ data }: { data: { date: string; revenue: number; spend: number }
   const w = 100 / data.length;
   return (
     <figure>
-      <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="h-48 w-full" role="img"
+      <div className="flex gap-2">
+        <div aria-hidden className="flex h-44 w-20 shrink-0 flex-col justify-between text-right text-xs tabular-nums text-muted">
+          <span>{money(max)}</span><span>{money(Math.round(max / 2))}</span><span>R$ 0</span>
+        </div>
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="h-44 min-w-0 flex-1 border-b border-muted" role="img"
         aria-label={`Gráfico de ${data.length} dias. Maior faturamento: ${money(Math.max(...data.map((d) => d.revenue)))}.`}>
         {data.map((d, i) => (
           <g key={d.date}>
-            <rect x={i * w + w * 0.12} width={w * 0.36} y={40 - (d.revenue / max) * 38} height={(d.revenue / max) * 38} className="fill-accent">
+            <rect x={i * w + w * 0.12} width={w * 0.36} y={40 - (d.revenue / max) * 38} height={(d.revenue / max) * 38} className="fill-brand-green-hover">
               <title>{`${d.date.split("-").reverse().join("/")}: faturamento ${money(d.revenue)}`}</title>
             </rect>
             <rect x={i * w + w * 0.52} width={w * 0.36} y={40 - (d.spend / max) * 38} height={(d.spend / max) * 38} className="fill-border-input">
@@ -280,8 +353,9 @@ function Bars({ data }: { data: { date: string; revenue: number; spend: number }
           </g>
         ))}
       </svg>
+      </div>
       <figcaption className="mt-3 flex gap-4 text-xs text-muted">
-        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-sm bg-accent" />Faturamento</span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-sm bg-brand-green-hover" />Faturamento</span>
         <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-2.5 rounded-sm bg-border-input" />Gasto</span>
       </figcaption>
     </figure>

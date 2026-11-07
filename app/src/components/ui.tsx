@@ -6,13 +6,13 @@ type Size = "sm" | "md";
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", extra = "") {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-full font-semibold text-sm whitespace-nowrap transition-all disabled:opacity-50 disabled:pointer-events-none";
-  const sizes = { sm: "h-9 px-3.5", md: "h-11 px-5" };
+    "inline-flex items-center justify-center gap-2 rounded-md font-medium text-sm whitespace-nowrap transition-colors disabled:opacity-50 disabled:pointer-events-none";
+  const sizes = { sm: "h-8 px-3", md: "h-9 px-4" };
   const variants = {
-    primary: "bg-accent text-on-accent shadow-sm hover:bg-brand-green-hover hover:-translate-y-0.5 hover:shadow-lg",
-    secondary: "bg-surface-2 text-text border border-border hover:border-border-input hover:-translate-y-0.5",
+    primary: "bg-brand-petrol text-white hover:opacity-90",
+    secondary: "bg-surface text-text border border-border-input hover:border-muted",
     ghost: "text-muted hover:text-text hover:bg-surface-2",
-    danger: "bg-surface-2 text-danger border border-border hover:border-danger",
+    danger: "bg-surface text-danger border border-border-input hover:border-danger",
   };
   return `${base} ${sizes[size]} ${variants[variant]} ${extra}`;
 }
@@ -30,7 +30,7 @@ export function ButtonLink({
 }
 
 export function Card({ className = "", ...rest }: ComponentProps<"section">) {
-  return <section className={`surface-glow rounded-lg border border-border bg-surface p-4 md:p-6 ${className}`} {...rest} />;
+  return <section className={`rounded-lg border border-border bg-surface p-4 md:p-6 ${className}`} {...rest} />;
 }
 
 // "ⓘ" com a explicação da métrica. Só CSS: abre no mouse e no foco do teclado, e o texto fica
@@ -56,11 +56,10 @@ export function InfoTip({ label, children }: { label: string; children: ReactNod
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0">
-        <p className="mb-2 text-[10px] font-bold uppercase tracking-[.18em] text-accent">Clickify / operação</p>
-        <h1 className="text-2xl font-black tracking-[-.06em] md:text-[36px] md:leading-[40px]">{title}</h1>
-        {subtitle && <p className="mt-2 text-sm text-muted">{subtitle}</p>}
+    <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
+      <div className="min-w-0 flex-1 basis-80">
+        <h1 className="text-[22px] font-semibold leading-7">{title}</h1>
+        {subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>

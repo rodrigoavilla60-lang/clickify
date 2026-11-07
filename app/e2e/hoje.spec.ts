@@ -63,7 +63,7 @@ test.describe("Tela Hoje e menu", () => {
     await connectMeta(page);
     await createWebhook(page);
     await page.goto("/hoje");
-    await expect(nav.getByRole("link")).toHaveText(["Hoje", "Resumo", "Campanhas", "Vendas", "Custos", "Conexões"]);
+    await expect(nav.getByRole("link")).toHaveText(["Hoje", "Resumo", "Campanhas", "Vendas", "Custos", "Conexões", "Assinatura"]);
     await nav.getByRole("link", { name: "Conexões" }).click();
     const tabs = page.getByRole("navigation", { name: "Conexões" });
     await tabs.getByRole("link", { name: "Contas de anúncio" }).click();

@@ -19,7 +19,7 @@ export function TrackingCard({ rows, period }: { rows: TrackingRow[]; period: st
   const lv = LEVEL[t.level];
   const seg = (v: number) => (t.total ? `${(v / t.total) * 100}%` : "0%");
   return (
-    <Card className="mt-6" aria-labelledby="rastreio-titulo">
+    <Card className="mt-4 p-4 md:p-5" aria-labelledby="rastreio-titulo">
       <div className="mb-4 flex items-start justify-between gap-2">
         <div>
           <h2 id="rastreio-titulo" className="text-sm font-semibold">Taxa de rastreio</h2>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clickify · Sala de controle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+:root { --ground:#121514; --card:#0b0d0c; --ink:#f2f5f4; --muted:#929b97; --border:#232927; --rule:#1c211f; --control:#3a4340;
+  --hue:#1ab796; --neg:#ef6078; --money:#f2f5f4; --primary:#f2f5f4; --on-primary:#0b0d0c; --trace:#2b3431; --grade:#2a312f;
+  --p1:#e6ebe9; --p2:#a5afab; --p3:#6d7773; --p4:#454e4b;
+  --face:"Public Sans",Inter,system-ui,sans-serif; --figure:"JetBrains Mono",ui-monospace,monospace; --radius:6px; --btn:4px; --gap:12px; }
+#app { display: grid; grid-template-columns: 56px minmax(0,1fr); min-height: 100vh; }
+aside { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 16px 0; border-right: 1px solid var(--border); }
+.brand span { display: none; }
+nav a { display: flex; align-items: center; justify-content: center; width: 56px; height: 42px; color: var(--muted); border-left: 1px solid transparent; }
+nav a:hover { color: var(--ink); }
+nav a.on { color: var(--ink); border-left-color: var(--hue); }
+main { padding: 24px 28px 20px; }
+h1 { font-size: 26px; font-weight: 600; }
+.big { font-size: 38px; }
+.pulse { filter: none; }
+@media (max-width: 1000px) {
+  #app { grid-template-columns: minmax(0,1fr); padding-bottom: 56px; }
+  aside { position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; flex-direction: row; justify-content: center; padding: 0; background: var(--ground); border-right: 0; border-top: 1px solid var(--border); }
+  .brand { display: none; }
+  nav { display: flex; }
+  main { padding: 16px; }
+}
+</style></head>
+<body><div id="app"></div><script src="mock.js"></script><script>render("sala")</script></body></html>

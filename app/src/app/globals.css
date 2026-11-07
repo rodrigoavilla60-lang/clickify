@@ -2,7 +2,8 @@
 
 /* Tokens: replica/design/tokens.json. O rebrand troca só estes valores. */
 :root {
-  /* Clickify Orbit claro: verde de marca, branco de trabalho e coral de destaque. */
+  /* Folha: moldura verde-clara (menu e barra de cima) com o trabalho numa folha branca.
+     O verde da marca vai nos dados; o botão principal é petróleo. */
   --c-brand-green: #1ab796;
   --c-brand-green-hover: #12977c;
   --c-brand-mint: #a4e7d6;
@@ -11,18 +12,19 @@
   --c-brand-red: #e35d6a;
   --c-brand-petrol: #0e3533;
 
+  --c-frame: #e4f1ec;
   --c-bg: #ffffff;
   --c-surface: #ffffff;
   --c-surface-2: #eef8f5;
-  --c-border: #d9e9e4;
+  --c-border: #dfeae6;
   --c-border-input: #8bb7ac;
   --c-text: #0e3533;
-  --c-text-muted: #64817a;
-  --c-accent: var(--c-brand-green);
+  --c-text-muted: #4e6b65;
+  --c-accent: #0b7d66;
   --c-on-accent: #ffffff;
-  --c-danger: #d65362;
-  --c-success: #159b7f;
-  --c-warning: var(--c-brand-coral);
+  --c-danger: #c32f47;
+  --c-success: #0b7d66;
+  --c-warning: #b4500c;
   color-scheme: light;
 }
 
@@ -34,6 +36,7 @@
   --color-brand-coral-soft: var(--c-brand-coral-soft);
   --color-brand-red: var(--c-brand-red);
   --color-brand-petrol: var(--c-brand-petrol);
+  --color-frame: var(--c-frame);
   --color-bg: var(--c-bg);
   --color-surface: var(--c-surface);
   --color-surface-2: var(--c-surface-2);
@@ -46,20 +49,20 @@
   --color-danger: var(--c-danger);
   --color-success: var(--c-success);
   --color-warning: var(--c-warning);
-  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-plex), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-display: Georgia, "Times New Roman", serif;
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
-  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-pop: 0 12px 32px rgb(14 53 51 / 0.18);
 }
 
 body {
   background: var(--c-bg);
   color: var(--c-text);
   font-family: var(--font-sans);
-  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Fundo de rede (public/fundo.jpg) com uma camada clara por cima, para os textos fora dos

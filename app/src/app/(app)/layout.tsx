@@ -26,16 +26,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   );
   const incomplete = !setup?.accounts || !setup?.hooks;
   return (
-    <div className="md:flex">
+    <div className="min-h-dvh bg-frame md:flex">
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent">
         Pular para o conteúdo
       </a>
-      <aside className="border-b border-border bg-surface md:sticky md:top-0 md:h-dvh md:w-60 md:shrink-0 md:border-b-0 md:border-r">
+      <aside className="md:sticky md:top-0 md:h-dvh md:w-56 md:shrink-0">
         <details className="group md:contents" open>
           <summary className="flex h-14 cursor-pointer list-none items-center justify-between px-4 md:pointer-events-none">
             {/* A logo fica no centro da barra de cima; aqui, a operação em que você está. */}
             <span className="flex min-w-0 items-center gap-3">
-              <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-md bg-surface-2 text-brand-green">
+              <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-md bg-bg text-brand-green-hover">
                 <Store className="size-4" />
               </span>
               <span className="min-w-0">
@@ -60,10 +60,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </details>
       </aside>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 md:flex md:min-h-dvh md:flex-col">
         <TopBar user={user} ws={ws} />
-        <main id="conteudo" className="mx-auto w-full min-w-0 max-w-[1440px] px-4 py-6 md:px-8 md:py-8">
-          {children}
+        {/* A folha: o trabalho fica no branco, a 8px da borda da janela. */}
+        <main id="conteudo" className="min-w-0 flex-1 bg-bg px-4 py-5 md:mb-2 md:mr-2 md:rounded-2xl md:border md:border-border md:px-7 md:py-6">
+          <div className="mx-auto w-full max-w-[1320px]">{children}</div>
         </main>
       </div>
     </div>

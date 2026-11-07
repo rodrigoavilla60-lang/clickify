@@ -5,7 +5,8 @@ import crypto from "node:crypto";
 import { parseActions, type MetaAction } from "./funnel";
 
 // Uma interface, duas implementações: a API oficial do Meta (com o app do próprio usuário)
-// e um mock que roda sem conta nenhuma (META_MODE=mock, o padrão em dev).
+// e um mock que roda sem conta nenhuma (META_MODE=mock, o padrão em dev). Em produção sem
+// configuração, o Meta fica desligado (OffMeta, no fim do arquivo).
 
 export type Level = "campaign" | "adset" | "ad";
 export type MetaStatus = "ACTIVE" | "PAUSED" | "DELETED" | "ARCHIVED" | "OTHER";
@@ -42,7 +43,7 @@ export interface MetaInsight {
 }
 
 export interface MetaProvider {
-  mode: "mock" | "live";
+  mode: "mock" | "live" | "off";
   authUrl(state: string, redirectUri: string): string;
   exchangeCode(code: string, redirectUri: string): Promise<{ token: string; expiresAt: Date | null }>;
   listAdAccounts(token: string): Promise<MetaAdAccount[]>;
@@ -355,7 +356,32 @@ class MockMeta implements MetaProvider {
   }
 }
 
+// ---------- Desligado: produção sem o app do Meta configurado ----------
+
+export const META_OFF_MESSAGE = "A conexão com o Meta ainda não foi configurada neste servidor.";
+
+// No servidor publicado, o modo simulado gravaria campanhas e gastos de mentira no banco de
+// verdade (e o pixel fingiria enviar as vendas). Sem configuração, tudo que fala com o Meta falha
+// com um aviso claro, e o pixel guarda as vendas para reenviar quando o Meta for ligado.
+class OffMeta implements MetaProvider {
+  mode = "off" as const;
+  private fail(): never {
+    throw new Error(META_OFF_MESSAGE);
+  }
+  authUrl(): string { return this.fail(); }
+  async exchangeCode(): Promise<{ token: string; expiresAt: Date | null }> { return this.fail(); }
+  async listAdAccounts(): Promise<MetaAdAccount[]> { return this.fail(); }
+  async listObjects(): Promise<MetaObject[]> { return this.fail(); }
+  async insights(): Promise<MetaInsight[]> { return this.fail(); }
+  async setStatus(): Promise<void> { return this.fail(); }
+  async setDailyBudget(): Promise<void> { return this.fail(); }
+}
+
+// live: META_MODE=live com o app configurado. mock: desenvolvimento, testes, ou META_MODE=mock
+// escrito de propósito. Em produção sem nada disso: desligado.
 export function meta(): MetaProvider {
-  const live = env("META_MODE") === "live" && env("META_APP_ID") && env("META_APP_SECRET");
-  return live ? new LiveMeta() : new MockMeta();
+  const mode = env("META_MODE");
+  if (mode === "live" && env("META_APP_ID") && env("META_APP_SECRET")) return new LiveMeta();
+  if (mode === "mock" || process.env.NODE_ENV !== "production") return new MockMeta();
+  return new OffMeta();
 }

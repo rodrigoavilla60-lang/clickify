@@ -42,6 +42,9 @@ export default async function Pixel() {
     <>
       <ConnectionsNav />
       <PageHeader title="Pixel pelo servidor" subtitle="Cada venda aprovada vai direto do Clickify para o Meta, sem depender do navegador do cliente." />
+      {meta().mode === "off" && (
+        <Notice tone="warning">A conexão com o Meta ainda não foi configurada neste servidor. As vendas ficam guardadas e são enviadas ao pixel quando ela for ligada.</Notice>
+      )}
       {meta().mode === "mock" && (
         <Notice tone="warning">Modo de teste: nada é enviado de verdade ao Meta. Os envios aparecem abaixo marcados como simulados.</Notice>
       )}

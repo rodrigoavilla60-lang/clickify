@@ -1,7 +1,7 @@
 import "server-only";
 import { one, query } from "./db";
 import { decrypt } from "./crypto";
-import { GRAPH, meta } from "./meta";
+import { GRAPH, META_OFF_MESSAGE, meta } from "./meta";
 import { hasStrongMatch, matchFields, purchaseEvent, tooOld, type CapiEvent, type MatchData } from "./capi";
 
 // Envio do pixel pelo servidor. Cada compra aprovada vira um evento "Purchase" para cada pixel
@@ -33,7 +33,10 @@ type PostResult = { ok: boolean; response: string };
 // Em modo de teste (META_MODE diferente de live) nada sai daqui: o evento é registrado como
 // enviado, com a resposta marcada como simulada.
 async function post(pixel: PixelRow, events: CapiEvent[], testCode?: string | null): Promise<PostResult> {
-  if (meta().mode === "mock") return { ok: true, response: JSON.stringify({ events_received: events.length, simulado: true }) };
+  const mode = meta().mode;
+  if (mode === "mock") return { ok: true, response: JSON.stringify({ events_received: events.length, simulado: true }) };
+  // Sem o Meta configurado, o evento fica como falha e é reenviado pela rotina diária depois.
+  if (mode === "off") return { ok: false, response: META_OFF_MESSAGE };
   try {
     const res = await fetch(`${GRAPH}/${pixel.pixel_id}/events`, {
       method: "POST",
@@ -149,6 +152,7 @@ export async function sendTestEvent(workspaceId: string, pixelRowId: string, ema
 // Confere ID e token antes de salvar (só em modo real).
 export async function checkPixel(pixelId: string, token: string): Promise<string | null> {
   if (meta().mode === "mock") return null;
+  if (meta().mode === "off") return META_OFF_MESSAGE;
   try {
     const res = await fetch(`${GRAPH}/${pixelId}?fields=id,name&access_token=${encodeURIComponent(token)}`, {
       cache: "no-store", signal: AbortSignal.timeout(10_000),

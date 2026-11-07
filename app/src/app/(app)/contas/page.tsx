@@ -33,7 +33,8 @@ export default async function Contas({ searchParams }: { searchParams: Promise<{
      from ad_accounts where workspace_id = $1 order by enabled desc, name`,
     [ws.id],
   );
-  const mock = meta().mode === "mock";
+  const mode = meta().mode;
+  const mock = mode === "mock";
   const soon = Date.now() + 7 * 864e5;
   const expiring = rows.some((r) => r.enabled && r.token_expires_at && new Date(r.token_expires_at).getTime() < soon);
 
@@ -54,6 +55,12 @@ export default async function Contas({ searchParams }: { searchParams: Promise<{
           </>
         }
       />
+      {mode === "off" && (
+        <Notice tone="warning">
+          A conexão com o Meta ainda não foi configurada neste servidor. Assim que o app do Meta estiver configurado
+          (META_MODE=live, META_APP_ID e META_APP_SECRET), o botão &quot;Conectar com o Meta&quot; passa a funcionar.
+        </Notice>
+      )}
       {mock && (
         <Notice tone="warning">
           Modo de demonstração: as contas e o gasto são simulados. Para usar suas contas de verdade, configure

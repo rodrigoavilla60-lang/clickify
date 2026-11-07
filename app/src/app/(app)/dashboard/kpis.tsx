@@ -125,7 +125,7 @@ export function DashboardKpis({ metrics, initialOrder, initialHidden, funnel }: 
       >
         <Card className={`h-full p-4 md:p-5 ${editing ? "ring-2 ring-accent/60" : ""}`}>
           <div className="flex items-start justify-between gap-2">
-            <p className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted">
+            <p className="flex min-w-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-[.08em] text-muted">
               {editing && (
                 <GripVertical aria-hidden className="size-3.5 shrink-0 cursor-grab text-muted" />
               )}
@@ -136,7 +136,7 @@ export function DashboardKpis({ metrics, initialOrder, initialHidden, funnel }: 
               {controls}
             </span>
           </div>
-          <p className={`mt-1 font-bold tabular-nums ${m.small ? "text-lg" : "text-xl md:text-[28px] md:leading-[34px]"} ${m.tone ?? ""}`}>
+          <p className={`mt-2 font-black tracking-[-.06em] tabular-nums ${m.small ? "text-xl" : "text-2xl md:text-[32px] md:leading-[36px]"} ${m.tone ?? ""}`}>
             {m.value}
           </p>
           {m.hint && <p className="mt-1 text-xs text-muted">{m.hint}</p>}

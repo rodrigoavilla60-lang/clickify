@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
+import { LandingPage } from "@/components/landing-page";
 
 export default async function Home() {
-  redirect((await currentUser()) ? "/hoje" : "/login");
+  if (await currentUser()) redirect("/hoje");
+  return <LandingPage />;
 }

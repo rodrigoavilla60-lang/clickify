@@ -144,3 +144,25 @@ create table if not exists dashboard_layouts (
   hidden text[] not null default '{}',
   updated_at timestamptz not null default now()
 );
+
+-- 2026-11-06: acesso comercial (teste e assinatura por workspace).
+-- O provedor continua abstrato até a conta de cobrança ser escolhida e configurada.
+create table if not exists subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null unique references workspaces(id) on delete cascade,
+  provider text not null default 'manual' check (provider in ('manual','stripe','mercadopago','asaas')),
+  provider_customer_id text,
+  provider_subscription_id text unique,
+  plan text not null default 'trial' check (plan in ('trial','starter','pro','agency')),
+  status text not null default 'trialing' check (status in ('trialing','active','past_due','canceled','incomplete')),
+  current_period_start timestamptz not null default now(),
+  current_period_end timestamptz,
+  cancel_at_period_end boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists subscriptions_status_idx on subscriptions (status);
+insert into subscriptions (workspace_id, plan, status, current_period_end)
+select w.id, 'trial', 'trialing', now() + interval '14 days'
+from workspaces w
+where not exists (select 1 from subscriptions s where s.workspace_id = w.id);

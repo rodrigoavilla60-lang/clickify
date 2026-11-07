@@ -27,7 +27,7 @@ export function NavLink({ href, also = [], children }: { href: string; also?: st
       href={href}
       aria-current={active ? "page" : undefined}
       className={`flex h-9 items-center gap-3 rounded-md px-3 text-sm ${
-        active ? "bg-surface-2 font-semibold text-text" : "text-muted hover:bg-surface-2 hover:text-text"
+        active ? "bg-accent font-semibold text-on-accent shadow-sm" : "text-muted hover:bg-surface-2 hover:text-text"
       }`}
     >
       {children}

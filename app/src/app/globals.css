@@ -2,29 +2,37 @@
 
 /* Tokens: replica/design/tokens.json. O rebrand troca só estes valores. */
 :root {
-  /* Marca Clickify (da logo) */
+  /* Clickify Orbit claro: verde de marca, branco de trabalho e coral de destaque. */
   --c-brand-green: #1ab796;
+  --c-brand-green-hover: #12977c;
   --c-brand-mint: #a4e7d6;
+  --c-brand-coral: #fa7319;
+  --c-brand-coral-soft: #fff0e7;
+  --c-brand-red: #e35d6a;
   --c-brand-petrol: #0e3533;
 
-  --c-bg: #071413;
-  --c-surface: #0c1f1d;
-  --c-surface-2: #122a27;
-  --c-border: #1d3f3b;
-  --c-border-input: #4f7a75;
-  --c-text: #e6f4f0;
-  --c-text-muted: #94b4ae;
+  --c-bg: #ffffff;
+  --c-surface: #ffffff;
+  --c-surface-2: #eef8f5;
+  --c-border: #d9e9e4;
+  --c-border-input: #8bb7ac;
+  --c-text: #0e3533;
+  --c-text-muted: #64817a;
   --c-accent: var(--c-brand-green);
-  --c-on-accent: #071413;
-  --c-danger: #f87171;
-  --c-success: var(--c-brand-mint);
-  --c-warning: #fbbf24;
-  color-scheme: dark;
+  --c-on-accent: #ffffff;
+  --c-danger: #d65362;
+  --c-success: #159b7f;
+  --c-warning: var(--c-brand-coral);
+  color-scheme: light;
 }
 
 @theme inline {
   --color-brand-green: var(--c-brand-green);
   --color-brand-mint: var(--c-brand-mint);
+  --color-brand-green-hover: var(--c-brand-green-hover);
+  --color-brand-coral: var(--c-brand-coral);
+  --color-brand-coral-soft: var(--c-brand-coral-soft);
+  --color-brand-red: var(--c-brand-red);
   --color-brand-petrol: var(--c-brand-petrol);
   --color-bg: var(--c-bg);
   --color-surface: var(--c-surface);
@@ -40,9 +48,10 @@
   --color-warning: var(--c-warning);
   --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --font-display: Georgia, "Times New Roman", serif;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
   --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
 
@@ -50,9 +59,10 @@ body {
   background: var(--c-bg);
   color: var(--c-text);
   font-family: var(--font-sans);
+  letter-spacing: -0.01em;
 }
 
-/* Fundo de rede (public/fundo.jpg) com uma camada escura por cima, para os textos fora dos
+/* Fundo de rede (public/fundo.jpg) com uma camada clara por cima, para os textos fora dos
    cartões continuarem legíveis. Num ::before fixo, e não com background-attachment: fixed,
    que trava a rolagem no celular. */
 body::before {
@@ -62,9 +72,22 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgb(7 20 19 / 0.72), rgb(7 20 19 / 0.88)),
+    linear-gradient(180deg, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.98)),
     url("/fundo.jpg") center / cover no-repeat;
 }
+
+/* Editorial accents used by the Maven-inspired product language. */
+.font-display { font-family: var(--font-display); }
+.editorial-italic { font-family: var(--font-display); font-style: italic; font-weight: 400; }
+.surface-glow { box-shadow: 0 18px 60px rgb(14 53 51 / 0.10), 0 0 0 1px rgb(14 53 51 / 0.04); }
+.accent-glow { box-shadow: 0 0 0 4px rgb(26 183 150 / 0.16), 0 14px 34px rgb(26 183 150 / 0.2); }
+.landing-grid { background-image: linear-gradient(rgb(14 53 51 / .055) 1px, transparent 1px), linear-gradient(90deg, rgb(14 53 51 / .055) 1px, transparent 1px); background-size: 64px 64px; mask-image: linear-gradient(to bottom, black, transparent 85%); }
+.landing-glow { width: 520px; height: 520px; border-radius: 999px; filter: blur(100px); opacity: .18; }
+.landing-glow-green { background: #1ab796; }
+.landing-glow-coral { background: #fa7319; }
+.page-enter { animation: page-enter 480ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes page-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .page-enter { animation: none; } }
 
 :focus-visible {
   outline: 2px solid var(--c-accent);

@@ -1,4 +1,4 @@
-import { BarChart3, Cable, Calculator, CircleCheck, Megaphone, Receipt, Store, Sun } from "lucide-react";
+import { BarChart3, Cable, Calculator, CircleCheck, CreditCard, Megaphone, Receipt, Store, Sun } from "lucide-react";
 import { requireWorkspace } from "@/lib/auth";
 import { one } from "@/lib/db";
 import { NavLink } from "@/components/client";
@@ -13,6 +13,7 @@ const NAV = [
   { href: "/vendas", label: "Vendas", icon: Receipt },
   { href: "/custos", label: "Custos", icon: Calculator },
   { href: "/integracoes", label: "Conexões", icon: Cable, also: ["/contas", "/utms", "/pixel", "/tracking"] },
+  { href: "/assinatura", label: "Assinatura", icon: CreditCard },
 ];
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {

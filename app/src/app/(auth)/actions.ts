@@ -42,7 +42,14 @@ export async function register(_: AuthState, form: FormData): Promise<AuthState>
     "insert into users (email, name, password_hash) values ($1, $2, $3) returning id",
     [email, name, hashPassword(password)],
   );
-  await query("insert into workspaces (owner_id, name) values ($1, $2)", [user.id, "Minha operação"]);
+  const [workspace] = await query<{ id: string }>(
+    "insert into workspaces (owner_id, name) values ($1, $2) returning id",
+    [user.id, "Minha operação"],
+  );
+  await query(
+    "insert into subscriptions (workspace_id, plan, status, current_period_end) values ($1, 'trial', 'trialing', now() + interval '14 days')",
+    [workspace.id],
+  );
   await startSession(user.id);
   redirect("/onboarding");
 }

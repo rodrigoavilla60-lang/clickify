@@ -7,6 +7,7 @@ import { hashPassword, randomToken, sha256, verifyPassword } from "@/lib/crypto"
 import { appUrl, resetEmail, sendEmail } from "@/lib/email";
 import { endSession, requireWorkspace, startSession } from "@/lib/auth";
 import { rateLimit } from "@/lib/ratelimit";
+import { isVerified, sendVerification } from "@/lib/verify";
 
 async function clientIp() {
   const h = await headers();
@@ -51,7 +52,24 @@ export async function register(_: AuthState, form: FormData): Promise<AuthState>
     [workspace.id],
   );
   await startSession(user.id);
+  // E-mail de confirmação: se falhar, a conta continua funcionando e o aviso no topo deixa reenviar.
+  try {
+    await sendVerification({ id: user.id, email, name }, (await headers()).get("host"));
+  } catch (e) {
+    console.error("email: confirmação falhou", (e as Error).message);
+  }
   redirect("/onboarding");
+}
+
+export interface ResendState { ok?: string; error?: string }
+
+export async function resendVerification(_: ResendState): Promise<ResendState> {
+  const { user } = await requireWorkspace();
+  if (await isVerified(user.id)) return { ok: "Seu e-mail já está confirmado." };
+  if (!rateLimit(`verify:${user.id}`, 3, 60 * 60e3)) return { error: SLOW_DOWN };
+  const sent = await sendVerification(user, (await headers()).get("host"));
+  return sent ? { ok: `Mandamos um novo link para ${user.email}. Confira também o spam.` }
+    : { error: "Não conseguimos enviar o e-mail agora. Tente de novo em alguns minutos." };
 }
 
 export async function login(_: AuthState, form: FormData): Promise<AuthState> {

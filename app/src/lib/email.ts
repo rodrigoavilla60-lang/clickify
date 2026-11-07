@@ -89,3 +89,27 @@ export function resetEmail(name: string, link: string): Omit<Email, "to"> {
 </div>`,
   };
 }
+
+export function confirmEmail(name: string, link: string): Omit<Email, "to"> {
+  const first = name.split(" ")[0] || "olá";
+  return {
+    subject: "Confirme sua conta no Clickify",
+    text: `Oi, ${first}!
+
+Sua conta no Clickify foi criada. Para confirmar que este e-mail é seu, abra o link abaixo (vale por 7 dias):
+
+${link}
+
+Com o e-mail confirmado, você recebe os avisos da sua operação e consegue recuperar a senha se precisar.
+
+Se não foi você que criou a conta, ignore este e-mail.
+
+Clickify`,
+    html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#0e3533;max-width:480px">
+<p>Oi, ${esc(first)}!</p>
+<p>Sua conta no Clickify foi criada. Falta só confirmar que este e-mail é seu.</p>
+<p><a href="${esc(link)}" style="display:inline-block;background:#1ab796;color:#071413;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:6px">Confirmar minha conta</a></p>
+<p style="color:#4f7a75;font-size:13px">O link vale por 7 dias. Com o e-mail confirmado, você recebe os avisos da sua operação e consegue recuperar a senha se precisar. Se não foi você que criou a conta, ignore este e-mail.</p>
+</div>`,
+  };
+}

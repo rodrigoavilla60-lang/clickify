@@ -3,6 +3,8 @@ import { requireWorkspace } from "@/lib/auth";
 import { one } from "@/lib/db";
 import { NavLink } from "@/components/client";
 import { TopBar } from "@/components/top-bar";
+import { VerifyBanner } from "@/components/verify-banner";
+import { isVerified } from "@/lib/verify";
 
 // Menu curto: o dia a dia em cima, o que se configura uma vez embaixo. Checkouts, contas de
 // anúncio e UTMs ficam juntos em "Conexões", com abas dentro da tela.
@@ -26,6 +28,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     [ws.id],
   );
   const incomplete = !setup?.accounts || !setup?.hooks;
+  const verified = await isVerified(user.id);
   return (
     <div className="min-h-dvh bg-frame md:flex">
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent">
@@ -65,7 +68,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <TopBar user={user} ws={ws} />
         {/* A folha: o trabalho fica no branco, a 8px da borda da janela. */}
         <main id="conteudo" className="min-w-0 flex-1 bg-bg px-4 py-5 md:mb-2 md:mr-2 md:rounded-2xl md:border md:border-border md:px-7 md:py-6">
-          <div className="mx-auto w-full max-w-[1320px]">{children}</div>
+          <div className="mx-auto w-full max-w-[1320px]">
+            {!verified && <VerifyBanner email={user.email} />}
+            {children}
+          </div>
         </main>
       </div>
     </div>

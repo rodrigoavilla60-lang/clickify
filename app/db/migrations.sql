@@ -207,3 +207,21 @@ create table if not exists job_runs (
   last_run_at timestamptz not null,
   note text
 );
+
+-- 2026-11-07: confirmação de e-mail. Quem já tinha conta antes disso conta como confirmado.
+do $$
+begin
+  if not exists (select 1 from information_schema.columns where table_name = 'users' and column_name = 'email_verified_at') then
+    alter table users add column email_verified_at timestamptz;
+    update users set email_verified_at = created_at;
+  end if;
+end $$;
+create table if not exists email_verifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  token_hash text not null unique,
+  expires_at timestamptz not null,
+  used_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists email_verifications_user_idx on email_verifications (user_id);

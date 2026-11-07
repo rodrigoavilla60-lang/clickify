@@ -24,7 +24,7 @@ test.describe("Barra de cima", () => {
 
     // Menu da conta: nome, e-mail e o caminho para Configurações
     await page.getByLabel(/^Menu da conta/).click();
-    await expect(page.getByText(email)).toBeVisible();
+    await expect(page.getByTitle(email)).toBeVisible(); // o aviso de confirmação também mostra o e-mail
     await expect(page.getByText("Dono da conta").first()).toBeVisible();
     await page.getByRole("link", { name: "Configurações" }).click();
     await expect(page.getByRole("heading", { name: "Configurações" })).toBeVisible();

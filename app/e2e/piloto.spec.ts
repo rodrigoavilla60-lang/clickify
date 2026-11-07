@@ -86,6 +86,6 @@ test.describe("Piloto automático", () => {
     await page.goto("/piloto");
     await expect(page.getByText("Situação: Ligado")).toBeVisible();
     await page.waitForLoadState("networkidle");
-    await page.screenshot({ path: process.env.PILOTO_SHOT || "test-results/piloto.png", fullPage: true, caret: "initial" });
+    await page.screenshot({ path: process.env.PILOTO_SHOT || ".data/piloto.png", fullPage: true, caret: "initial" });
   });
 });

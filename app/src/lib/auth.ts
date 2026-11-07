@@ -60,15 +60,21 @@ export async function currentUser(): Promise<User | null> {
   );
 }
 
+const WS_COLUMNS = `id, name, timezone, currency, tax_rate_bps, gateway_fee_bps, ad_tax_bps,
+            default_product_cost_cents::int as default_product_cost_cents,
+            default_shipping_cents::int as default_shipping_cents, onboarding_utms_copied`;
+
+// Para rotinas sem sessão (piloto automático): o id vem do banco, nunca de uma requisição.
+export async function workspaceById(id: string): Promise<Workspace | null> {
+  return one<Workspace>(`select ${WS_COLUMNS} from workspaces where id = $1`, [id]);
+}
+
 // Toda página e action logada passa por aqui: o workspace vem da sessão, nunca do cliente.
 export async function requireWorkspace(): Promise<{ user: User; ws: Workspace }> {
   const user = await currentUser();
   if (!user) redirect("/login");
   const ws = await one<Workspace>(
-    `select id, name, timezone, currency, tax_rate_bps, gateway_fee_bps, ad_tax_bps,
-            default_product_cost_cents::int as default_product_cost_cents,
-            default_shipping_cents::int as default_shipping_cents, onboarding_utms_copied
-     from workspaces where owner_id = $1 order by created_at limit 1`,
+    `select ${WS_COLUMNS} from workspaces where owner_id = $1 order by created_at limit 1`,
     [user.id],
   );
   if (!ws) redirect("/login");

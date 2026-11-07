@@ -64,7 +64,7 @@ test.describe("Isolamento entre contas e mobile", () => {
     const url = await createWebhook(page);
     await request.post(url, { data: order("MOB-1", { product: "Um produto com um nome bem comprido para testar quebra de linha" }) });
     const hookPage = new URL(page.url()).pathname;
-    for (const p of ["/onboarding", "/dashboard", "/campanhas", "/vendas", "/integracoes", hookPage, "/contas", "/utms", "/pixel", "/hoje", "/custos", "/configuracoes"]) {
+    for (const p of ["/onboarding", "/dashboard", "/campanhas", "/vendas", "/integracoes", hookPage, "/contas", "/utms", "/pixel", "/hoje", "/piloto", "/custos", "/configuracoes"]) {
       await page.goto(p);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `${p} rola ${overflow}px na horizontal`).toBeLessThanOrEqual(0);

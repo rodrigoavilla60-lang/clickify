@@ -3,11 +3,10 @@ import { CircleCheck, RefreshCw, TrendingDown, TrendingUp, TriangleAlert } from 
 import { requireWorkspace } from "@/lib/auth";
 import { one } from "@/lib/db";
 import { syncIfStale } from "@/lib/sync";
-import { resolvePeriod, shiftDate, todayIn } from "@/lib/period";
-import { derive, levelRows, totals, trackingRows, type Row } from "@/lib/metrics";
-import { computeTracking } from "@/lib/tracking";
-import { decide, DEFAULT_RULES, noSaleThreshold, trackingAlert, type Candidate, type Decision } from "@/lib/decisions";
-import { money, percent } from "@/lib/format";
+import { derive, totals } from "@/lib/metrics";
+import { DEFAULT_RULES, noSaleThreshold, type Decision } from "@/lib/decisions";
+import { todayDecisions } from "@/lib/decisions-data";
+import { money } from "@/lib/format";
 import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui";
 import { DecisionButton, SubmitButton } from "@/components/client";
 import { setObjectBudget, setObjectStatus, syncNow } from "../actions";
@@ -19,17 +18,8 @@ const brDate = (d: string) => d.split("-").reverse().slice(0, 2).join("/");
 export default async function Hoje() {
   const { ws } = await requireWorkspace();
   await syncIfStale(ws.id);
-  const to = todayIn(ws.timezone);
-  const from = shiftDate(to, -(DEFAULT_RULES.days - 1));
-
-  const setup = await one<{ accounts: number; hooks: number; orders: number }>(
-    `select (select count(*) from ad_accounts where workspace_id = $1 and enabled)::int as accounts,
-            (select count(*) from webhooks where workspace_id = $1)::int as hooks,
-            (select count(*) from orders where workspace_id = $1
-               and (ordered_at at time zone $2)::date between $3 and $4)::int as orders`,
-    [ws.id, ws.timezone, from, to],
-  );
-  if (!setup?.accounts || !setup.hooks) {
+  const { ready, from, to, perSale, pauses, scales, alert, trackingDrop } = await todayDecisions(ws);
+  if (!ready) {
     return (
       <>
         <PageHeader title="Hoje" subtitle="O que fazer com os seus anúncios agora." />
@@ -41,35 +31,8 @@ export default async function Hoje() {
       </>
     );
   }
-
-  // Lucro médio de uma venda antes dos anúncios (30 dias): base do limite de "gastou sem vender".
-  const month = resolvePeriod("30d", ws.timezone);
-  const t30 = await totals(ws, month.from, month.to);
-  const perSale = t30.sales > 0 ? Math.max(0, derive(ws, t30.revenue, 0, t30.sales, t30.productCost).profit / t30.sales) : null;
-
-  const toCandidate = (level: Candidate["level"]) => (r: Row): Candidate => ({
-    id: r.externalId, name: r.name, level, active: r.status === "ACTIVE", budget: r.budget,
-    spend: r.spend, revenue: r.revenue, sales: r.sales,
-    profit: derive(ws, r.revenue, r.spend, r.sales, r.productCost).profit,
-  });
-  const [campaigns, adsets, ads] = await Promise.all(
-    (["campaign", "adset", "ad"] as const).map((l) => levelRows(ws, l, from, to).then((rows) => rows.map(toCandidate(l)))),
-  );
-  // Pausar olha anúncio por anúncio (o problema costuma ser um criativo). Escalar olha onde está o
-  // orçamento: campanha (orçamento da campanha) ou conjunto. Assim a mesma coisa não aparece duas vezes.
-  const pauses = decide(ads, perSale).filter((d) => d.kind === "pause");
-  const scales = decide([...campaigns, ...adsets].filter((c) => c.budget !== null), perSale).filter((d) => d.kind === "scale");
-  const alert = trackingAlert(ads.reduce((s, a) => s + a.spend, 0), setup.orders);
-  // Rastreio caindo (últimos 7 dias): antes de mexer em anúncio, vale consertar a origem das vendas,
-  // senão o Clickify sugere pausar o que está vendendo.
-  const week = resolvePeriod("7d", ws.timezone);
-  const tr = computeTracking(await trackingRows(ws, week.from, week.to));
-  const trackingDrop: Decision | null = tr.level === "warn" || tr.level === "bad" ? {
-    kind: "check", id: "rastreio", name: "Rastreio", level: "campaign", title: "Conferir o rastreio",
-    reason: `Só ${percent(tr.rate)} das ${tr.total} vendas dos últimos 7 dias chegaram com origem. ${tr.tip ?? ""}`.trim(),
-    impact: tr.none,
-  } : null;
   const decisions: Decision[] = alert ? [alert] : [...(trackingDrop ? [trackingDrop] : []), ...pauses, ...scales].slice(0, 8);
+  const pilot = await one<{ mode: string }>("select mode from autopilot_settings where workspace_id = $1", [ws.id]);
 
   const t = await totals(ws, from, to);
   const d = derive(ws, t.revenue, t.spend, t.sales, t.productCost);
@@ -107,7 +70,9 @@ export default async function Hoje() {
           <li><strong>Escalar</strong>: campanha ou conjunto com orçamento próprio, pelo menos {DEFAULT_RULES.scaleMinSales} vendas e
             lucro de {Math.round(DEFAULT_RULES.scaleMinMargin * 100)}% ou mais do faturamento. A sugestão é subir {Math.round(DEFAULT_RULES.scaleStep * 100)}%, um passo que não reinicia o aprendizado do Meta.</li>
           <li>O lucro já desconta impostos, taxas e custo dos produtos que você cadastrou em <Link href="/custos" className="underline">Custos</Link>.</li>
-          <li>Nada muda sozinho: cada ação pede a sua confirmação.</li>
+          <li>{pilot?.mode === "live"
+            ? <>O <Link href="/piloto" className="underline">piloto automático</Link> está ligado e faz parte disso sozinho, dentro dos limites que você definiu.</>
+            : <>Nada muda sozinho: cada ação pede a sua confirmação. Para o Clickify cuidar disso por você, use o <Link href="/piloto" className="underline">piloto automático</Link>.</>}</li>
         </ul>
       </details>
     </>

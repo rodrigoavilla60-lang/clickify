@@ -25,6 +25,8 @@ export interface Decision {
   reason: string;
   impact: number; // centavos: dinheiro em jogo, para ordenar
   newBudget?: number; // para "scale"
+  budget?: number | null; // orçamento atual, para "scale"
+  cause?: "no_sale" | "loss" | "profit"; // qual regra gerou: o piloto liga e desliga cada uma
 }
 
 export interface Rules {
@@ -58,14 +60,14 @@ export function decide(candidates: Candidate[], profitPerSale: number | null, ru
         kind: "pause", id: c.id, name: c.name, level: c.level,
         title: `Pausar ${LEVEL_NAME[c.level]}`,
         reason: `Gastou ${brl(c.spend)} ${when} e não trouxe nenhuma venda. Já passou de ${brl(limit)}, o lucro que uma venda costuma deixar.`,
-        impact: c.spend,
+        impact: c.spend, cause: "no_sale",
       });
     } else if (c.sales > 0 && c.profit < 0 && c.spend >= limit) {
       out.push({
         kind: "pause", id: c.id, name: c.name, level: c.level,
         title: `Pausar ${LEVEL_NAME[c.level]}`,
         reason: `Vendeu ${c.sales}x ${when}, mas deu prejuízo de ${brl(-c.profit)} depois de impostos e custo dos produtos.`,
-        impact: -c.profit,
+        impact: -c.profit, cause: "loss",
       });
     } else if (
       c.budget !== null && c.sales >= rules.scaleMinSales && c.profit > 0 && c.revenue > 0 &&
@@ -77,7 +79,7 @@ export function decide(candidates: Candidate[], profitPerSale: number | null, ru
         title: `Escalar ${LEVEL_NAME[c.level]}`,
         reason: `Lucro de ${brl(c.profit)} ${when} com ${c.sales} vendas (margem de ${Math.round((c.profit / c.revenue) * 100)}%). Subir o orçamento de ${brl(c.budget)} para ${brl(newBudget)} por dia.`,
         impact: c.profit,
-        newBudget,
+        newBudget, budget: c.budget, cause: "profit",
       });
     }
   }

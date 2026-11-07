@@ -1,4 +1,4 @@
-import { BarChart3, Cable, Calculator, CircleCheck, CreditCard, Megaphone, Receipt, Store, Sun } from "lucide-react";
+import { BarChart3, Bot, Cable, Calculator, CircleCheck, CreditCard, Megaphone, Receipt, Store, Sun } from "lucide-react";
 import { requireWorkspace } from "@/lib/auth";
 import { one } from "@/lib/db";
 import { NavLink } from "@/components/client";
@@ -8,6 +8,7 @@ import { TopBar } from "@/components/top-bar";
 // anúncio e UTMs ficam juntos em "Conexões", com abas dentro da tela.
 const NAV = [
   { href: "/hoje", label: "Hoje", icon: Sun },
+  { href: "/piloto", label: "Piloto automático", icon: Bot },
   { href: "/dashboard", label: "Resumo", icon: BarChart3 },
   { href: "/campanhas", label: "Campanhas", icon: Megaphone },
   { href: "/vendas", label: "Vendas", icon: Receipt },

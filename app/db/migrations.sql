@@ -166,3 +166,44 @@ insert into subscriptions (workspace_id, plan, status, current_period_end)
 select w.id, 'trial', 'trialing', now() + interval '14 days'
 from workspaces w
 where not exists (select 1 from subscriptions s where s.workspace_id = w.id);
+
+-- 2026-11-07: piloto automático. Vem desligado; "ensaio" registra o que faria sem mexer no Meta.
+create table if not exists autopilot_settings (
+  workspace_id uuid primary key references workspaces(id) on delete cascade,
+  mode text not null default 'off' check (mode in ('off','dry_run','live')),
+  rule_pause_no_sale boolean not null default true,
+  rule_pause_loss boolean not null default true,
+  rule_scale boolean not null default true,
+  max_budget_cents bigint not null default 30000,
+  max_actions_per_day int not null default 5,
+  dry_run_started_at timestamptz,
+  last_run_at timestamptz,
+  last_run_note text,
+  updated_at timestamptz not null default now()
+);
+-- Campanhas que o piloto não toca (nem a campanha, nem os conjuntos e anúncios dela).
+alter table ad_objects add column if not exists autopilot_skip boolean not null default false;
+create table if not exists autopilot_actions (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references workspaces(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  mode text not null check (mode in ('dry_run','live')),
+  kind text not null check (kind in ('pause','scale')),
+  level text not null check (level in ('campaign','adset','ad')),
+  external_id text not null,
+  name text not null,
+  budget_before_cents bigint,
+  budget_after_cents bigint,
+  reason text not null,
+  impact_cents bigint not null default 0,
+  result text not null check (result in ('done','failed','simulated','undone')),
+  error text,
+  undone_at timestamptz
+);
+create index if not exists autopilot_actions_ws_idx on autopilot_actions (workspace_id, created_at desc);
+-- Rotinas agendadas que rodam dentro do próprio servidor (a Hostinger não tem o cron da Vercel).
+create table if not exists job_runs (
+  name text primary key,
+  last_run_at timestamptz not null,
+  note text
+);

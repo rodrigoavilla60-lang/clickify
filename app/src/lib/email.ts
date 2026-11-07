@@ -22,6 +22,12 @@ export function fromAddress(): string {
   return /^([^<>]+<[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>|[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+)$/.test(raw) ? raw : "Clickify <onboarding@resend.dev>";
 }
 
+// "rodrigo@gmail.com" -> "ro***@gmail.com": dá para reconhecer no log sem expor o endereço inteiro.
+export function maskEmail(email: string): string {
+  const [user, domain] = email.split("@");
+  return domain ? `${user.slice(0, 2)}***@${domain}` : "***";
+}
+
 export async function sendEmail(e: Email): Promise<boolean> {
   const key = env("RESEND_API_KEY");
   if (!key) {
@@ -45,8 +51,14 @@ export async function sendEmail(e: Email): Promise<boolean> {
       }),
       signal: AbortSignal.timeout(10_000),
     });
-    if (!res.ok) console.error("email: Resend respondeu", res.status, await res.text().catch(() => ""));
-    return res.ok;
+    if (!res.ok) {
+      console.error("email: Resend respondeu", res.status, await res.text().catch(() => ""));
+      return false;
+    }
+    // Registra o envio aceito com o id do Resend, para achar o e-mail no painel deles. O destinatário vai mascarado.
+    const { id } = (await res.json().catch(() => ({}))) as { id?: string };
+    console.log(`email: aceito pelo Resend id=${id ?? "?"} para=${maskEmail(e.to)} de=${fromAddress()} assunto="${e.subject}"`);
+    return true;
   } catch (err) {
     console.error("email: falhou", (err as Error).message);
     return false;

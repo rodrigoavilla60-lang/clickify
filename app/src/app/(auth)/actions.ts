@@ -6,13 +6,9 @@ import { one, query } from "@/lib/db";
 import { hashPassword, randomToken, sha256, verifyPassword } from "@/lib/crypto";
 import { appUrl, resetEmail, sendEmail } from "@/lib/email";
 import { endSession, requireWorkspace, startSession } from "@/lib/auth";
-import { rateLimit } from "@/lib/ratelimit";
+import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { isVerified, sendVerification } from "@/lib/verify";
 
-async function clientIp() {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0].trim() ?? h.get("x-real-ip") ?? "local";
-}
 
 const SLOW_DOWN = "Muitas tentativas. Espere alguns minutos e tente de novo.";
 
@@ -33,7 +29,7 @@ export async function register(_: AuthState, form: FormData): Promise<AuthState>
   if (!EMAIL.test(email)) errors.email = "Esse e-mail não parece válido.";
   if (password.length < 8) errors.password = "A senha precisa de pelo menos 8 caracteres.";
   if (Object.keys(errors).length) return { errors, values: { name, email } };
-  if (!rateLimit(`register:${await clientIp()}`, 5, 60 * 60e3))
+  if (!(await rateLimit(`register:${await clientIp()}`, 5, 60 * 60e3)))
     return { errors: { form: SLOW_DOWN }, values: { name, email } };
 
   if (await one("select 1 from users where email = $1", [email]))
@@ -66,7 +62,7 @@ export interface ResendState { ok?: string; error?: string }
 export async function resendVerification(_: ResendState): Promise<ResendState> {
   const { user } = await requireWorkspace();
   if (await isVerified(user.id)) return { ok: "Seu e-mail já está confirmado." };
-  if (!rateLimit(`verify:${user.id}`, 3, 60 * 60e3)) return { error: SLOW_DOWN };
+  if (!(await rateLimit(`verify:${user.id}`, 3, 60 * 60e3))) return { error: SLOW_DOWN };
   const sent = await sendVerification(user, (await headers()).get("host"));
   return sent ? { ok: `Mandamos um novo link para ${user.email}. Confira também o spam.` }
     : { error: "Não conseguimos enviar o e-mail agora. Tente de novo em alguns minutos." };
@@ -76,7 +72,7 @@ export async function login(_: AuthState, form: FormData): Promise<AuthState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
   const ip = await clientIp();
-  if (!rateLimit(`login:${ip}`, 20, 15 * 60e3) || !rateLimit(`login:${email}`, 8, 15 * 60e3))
+  if (!(await rateLimit(`login:${ip}`, 20, 15 * 60e3)) || !(await rateLimit(`login:${email}`, 8, 15 * 60e3)))
     return { errors: { form: SLOW_DOWN }, values: { email } };
   const user = await one<{ id: string; password_hash: string }>(
     "select id, password_hash from users where email = $1",
@@ -119,7 +115,7 @@ export async function requestPasswordReset(_: ResetState, form: FormData): Promi
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   if (!EMAIL.test(email)) return { error: "Esse e-mail não parece válido.", email };
   const ip = await clientIp();
-  if (!rateLimit(`reset:${ip}`, 10, 60 * 60e3) || !rateLimit(`reset:${email}`, 3, 60 * 60e3))
+  if (!(await rateLimit(`reset:${ip}`, 10, 60 * 60e3)) || !(await rateLimit(`reset:${email}`, 3, 60 * 60e3)))
     return { error: SLOW_DOWN, email };
   const done: ResetState = { ok: `Se existir uma conta com ${email}, mandamos um link para criar uma senha nova. Confira a caixa de entrada e o spam. O link vale por 1 hora.` };
   const user = await one<{ id: string; name: string }>("select id, name from users where email = $1", [email]);
@@ -140,7 +136,7 @@ export async function resetPassword(_: ResetState, form: FormData): Promise<Rese
   const confirm = String(form.get("confirm") ?? "");
   if (password.length < 8) return { error: "A senha precisa de pelo menos 8 caracteres." };
   if (password !== confirm) return { error: "As duas senhas não estão iguais." };
-  if (!rateLimit(`reset-use:${await clientIp()}`, 20, 60 * 60e3)) return { error: SLOW_DOWN };
+  if (!(await rateLimit(`reset-use:${await clientIp()}`, 20, 60 * 60e3))) return { error: SLOW_DOWN };
   // Marca como usado na mesma consulta que confere: dois cliques no link não trocam a senha duas vezes.
   const [row] = await query<{ user_id: string }>(
     `update password_resets set used_at = now()
@@ -161,7 +157,7 @@ export async function changePassword(_: ResetState, form: FormData): Promise<Res
   const current = String(form.get("current") ?? "");
   const password = String(form.get("password") ?? "");
   const confirm = String(form.get("confirm") ?? "");
-  if (!rateLimit(`change:${user.id}`, 8, 15 * 60e3)) return { error: SLOW_DOWN };
+  if (!(await rateLimit(`change:${user.id}`, 8, 15 * 60e3))) return { error: SLOW_DOWN };
   const row = await one<{ password_hash: string }>("select password_hash from users where id = $1", [user.id]);
   if (!row || !verifyPassword(current, row.password_hash)) return { error: "A senha atual não confere." };
   if (password.length < 8) return { error: "A senha nova precisa de pelo menos 8 caracteres." };

@@ -234,3 +234,12 @@ create table if not exists summary_sends (
   sent_at timestamptz not null default now(),
   primary key (workspace_id, day)
 );
+
+-- 2026-11-08: limite de tentativas (login, senha, cadastro) no banco. Na memória, cada processo da
+-- Hostinger tinha a sua contagem e ela zerava a cada reinício.
+create table if not exists rate_limits (
+  key text primary key,
+  count int not null,
+  reset_at timestamptz not null
+);
+create index if not exists rate_limits_reset_idx on rate_limits (reset_at);

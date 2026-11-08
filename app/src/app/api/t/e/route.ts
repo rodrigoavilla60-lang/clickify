@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { rateLimit } from "@/lib/ratelimit";
+import { memoryRateLimit } from "@/lib/ratelimit";
 import { recordBeacon, siteByKey } from "@/lib/track";
 
 // Coletor do Clickify Tracking (script t.js). Público por necessidade — o navegador do
@@ -44,7 +44,7 @@ export async function OPTIONS() {
 
 export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "desconhecido";
-  if (!rateLimit(`track:${ip}`, 180, 60_000))
+  if (!memoryRateLimit(`track:${ip}`, 180, 60_000))
     return cors(NextResponse.json({ ok: false, error: "muitas requisições" }, { status: 429 }));
 
   let body: Record<string, unknown>;

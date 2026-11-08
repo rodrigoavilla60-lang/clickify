@@ -2,6 +2,7 @@ import "server-only";
 import { one } from "./db";
 import { syncWorkspace } from "./sync";
 import { purgeMatchData, retryFailed } from "./pixels";
+import { purgeRateLimits } from "./ratelimit";
 import { runDueAutopilots } from "./autopilot-run";
 import { runDueSummaries } from "./summary-run";
 
@@ -28,6 +29,7 @@ export async function runDailyIfDue(now = new Date()) {
   const sync = await syncWorkspace(null);
   const pixelRetries = await retryFailed(null);
   await purgeMatchData();
+  await purgeRateLimits();
   const note = `${sync.accounts} contas, ${sync.errors.length} erros, ${pixelRetries} reenvios do pixel`;
   await one("update job_runs set note = $2 where name = $1 returning name", ["daily", note]);
   return { ...sync, pixelRetries };

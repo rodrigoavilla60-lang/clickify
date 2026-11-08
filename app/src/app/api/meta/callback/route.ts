@@ -5,12 +5,14 @@ import { encrypt } from "@/lib/crypto";
 import { one, query } from "@/lib/db";
 import { meta } from "@/lib/meta";
 import { syncWorkspace } from "@/lib/sync";
+import { publicOrigin } from "@/lib/email";
 
 export async function GET(req: NextRequest) {
   const user = await currentUser();
-  if (!user) return NextResponse.redirect(new URL("/login", req.url));
+  const origin = publicOrigin(req.url);
+  if (!user) return NextResponse.redirect(new URL("/login", origin));
   const back = (msg?: string) =>
-    NextResponse.redirect(new URL(msg ? `/contas?erro=${encodeURIComponent(msg)}` : "/contas", req.url));
+    NextResponse.redirect(new URL(msg ? `/contas?erro=${encodeURIComponent(msg)}` : "/contas", origin));
 
   const jar = await cookies();
   const state = req.nextUrl.searchParams.get("state");
@@ -24,7 +26,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const provider = meta();
-    const redirectUri = new URL("/api/meta/callback", req.url).toString();
+    const redirectUri = new URL("/api/meta/callback", origin).toString();
     const { token, expiresAt } = await provider.exchangeCode(code, redirectUri);
     const accounts = await provider.listAdAccounts(token);
     const enc = encrypt(token);

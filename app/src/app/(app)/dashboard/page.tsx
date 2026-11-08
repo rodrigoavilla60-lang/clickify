@@ -126,7 +126,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <>
       <PageHeader title="Resumo"
         subtitle={worst
-          ? <><b className="font-medium text-text">{worst.name}</b> gastou {money(worst.spend)} e teve prejuízo de {money(-worst.profit)} no período.</>
+          ? <><b className="sensitive font-medium text-text">{worst.name}</b> gastou {money(worst.spend)} e teve prejuízo de {money(-worst.profit)} no período.</>
           : `${ws.name} · ${dates}`}
         actions={<><PeriodPicker current={period.key} base="/dashboard" keep={keep} /><ButtonLink href="/hoje">Ver decisões de hoje</ButtonLink></>} />
       <FilterBar period={period.key} options={options} filters={filters} />
@@ -253,7 +253,7 @@ function CampaignsCard({ rows, total, period }: {
           {rows.map((r) => (
             <tr key={r.externalId}>
               <th scope="row" className="w-1/2 max-w-0 py-2 text-left font-normal">
-                <span className="block truncate" title={r.name}>{r.name}</span>
+                <span className="block truncate" title={r.name}><span className="sensitive">{r.name}</span></span>
                 <span className="block text-xs text-muted sm:hidden">{money(r.spend)} · {int(r.sales)} {r.sales === 1 ? "venda" : "vendas"}</span>
               </th>
               <td className="hidden whitespace-nowrap py-2 pl-3 text-right tabular-nums text-muted sm:table-cell">{money(r.spend)}</td>
@@ -280,7 +280,7 @@ function SliceCard({ title, rows, empty }: { title: string; empty: string; rows:
           {rows.map((r) => (
             <li key={r.label}>
               <div className="flex justify-between gap-2 text-sm">
-                <span className="min-w-0 truncate" title={r.label}>{r.label}</span>
+                <span className="min-w-0 truncate" title={r.label}><span className="sensitive">{r.label}</span></span>
                 <span className="shrink-0 tabular-nums">{money(r.revenue)}</span>
               </div>
               <div className="mt-1 flex items-center gap-2">

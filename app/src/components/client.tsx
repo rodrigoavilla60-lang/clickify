@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
-import { Check, Copy, Loader2 } from "lucide-react";
+import { Check, Copy, Eye, EyeOff, Loader2 } from "lucide-react";
 import { buttonClass } from "./ui";
 
 export function SubmitButton({ children, variant = "primary", className = "" }: {
@@ -306,5 +306,28 @@ export function BudgetEditor({ id, cents, action }: {
       </button>
       {error && <span role="alert" className="text-xs text-danger">{error}</span>}
     </form>
+  );
+}
+
+// Olhinho da barra de cima: esconde os nomes de contas, campanhas e produtos (classe "sensitive")
+// em todas as telas. Fica lembrado neste navegador.
+export function PrivacyToggle() {
+  const [on, setOn] = useState(false);
+  useEffect(() => setOn(document.documentElement.dataset.privacy === "on"), []);
+  const toggle = () => {
+    const next = !on;
+    setOn(next);
+    if (next) document.documentElement.dataset.privacy = "on";
+    else delete document.documentElement.dataset.privacy;
+    try { localStorage.setItem("clickify-privacy", next ? "on" : "off"); } catch { /* navegador sem armazenamento */ }
+  };
+  const Icon = on ? EyeOff : Eye;
+  return (
+    <button type="button" onClick={toggle} aria-pressed={on}
+      aria-label={on ? "Modo privado ligado: mostrar nomes" : "Modo privado: esconder nomes"}
+      title={on ? "Mostrar nomes" : "Esconder nomes"}
+      className="flex size-9 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-text">
+      <Icon aria-hidden className="size-5" />
+    </button>
   );
 }

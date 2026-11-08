@@ -190,8 +190,8 @@ export default async function Campanhas({ searchParams }: { searchParams: Promis
                     </td>
                     <td className="max-w-[340px] px-4 py-3">
                       {childLevel ? (
-                        <Link href={href({ nivel: childLevel, pai: r.externalId })} className="block truncate font-medium hover:text-accent" title={r.name}>{r.name}</Link>
-                      ) : <span className="block truncate font-medium" title={r.name}>{r.name}</span>}
+                        <Link href={href({ nivel: childLevel, pai: r.externalId })} className="block truncate font-medium hover:text-accent" title={r.name}><span className="sensitive">{r.name}</span></Link>
+                      ) : <span className="block truncate font-medium" title={r.name}><span className="sensitive">{r.name}</span></span>}
                       <span className="block truncate text-xs text-muted"><span className="font-medium text-text/80">Meta</span> · {r.accountName}</span>
                     </td>
                     {level !== "ad" && (

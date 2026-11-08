@@ -104,3 +104,12 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .circuit-pulse { display: none; }
 }
+
+/* Modo privado (olhinho na barra de cima): nomes de contas, campanhas e produtos viram uma tarja,
+   para gravar a tela ou mostrar o Clickify sem expor as ofertas. Números continuam visíveis. */
+html[data-privacy="on"] .sensitive {
+  color: transparent !important;
+  background: var(--c-border-input);
+  border-radius: 3px;
+  user-select: none;
+}

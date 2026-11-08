@@ -107,14 +107,14 @@ export default async function Vendas({ searchParams }: { searchParams: Promise<{
                     <td className="whitespace-nowrap px-4 py-3 tabular-nums text-muted">{dateTime(r.ordered_at, ws.timezone)}</td>
                     <td className="max-w-[220px] px-4 py-3">
                       <p className="truncate font-medium" title={r.external_id}>{r.external_id}</p>
-                      <p className="truncate text-xs text-muted" title={r.product_name ?? ""}>{r.product_name ?? "—"} · {isPlatform(r.platform) ? PLATFORMS[r.platform].label.replace(/^Outro checkout.*/, "Webhook") : r.platform}</p>
+                      <p className="truncate text-xs text-muted" title={r.product_name ?? ""}><span className="sensitive">{r.product_name ?? "—"}</span> · {isPlatform(r.platform) ? PLATFORMS[r.platform].label.replace(/^Outro checkout.*/, "Webhook") : r.platform}</p>
                     </td>
                     <td className="px-4 py-3"><StatusBadge status={r.status} /></td>
                     <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">{money(Number(r.amount_cents), r.currency)}</td>
                     <td className="max-w-[320px] px-4 py-3">
                       {r.campaign_external_id ? (
                         <>
-                          <p className="truncate" title={r.campaign ?? r.campaign_external_id}>{r.campaign ?? `Campanha ${r.campaign_external_id}`}</p>
+                          <p className="truncate" title={r.campaign ?? r.campaign_external_id}><span className="sensitive">{r.campaign ?? `Campanha ${r.campaign_external_id}`}</span></p>
                           <p className="truncate text-xs text-muted" title={`${r.adset ?? ""} › ${r.ad ?? ""}`}>{r.adset ?? "—"} › {r.ad ?? "—"}</p>
                         </>
                       ) : (

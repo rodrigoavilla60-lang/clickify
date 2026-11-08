@@ -379,9 +379,18 @@ class OffMeta implements MetaProvider {
 
 // live: META_MODE=live com o app configurado. mock: desenvolvimento, testes, ou META_MODE=mock
 // escrito de propósito. Em produção sem nada disso: desligado.
+let warnedOff = false;
+
 export function meta(): MetaProvider {
-  const mode = env("META_MODE");
+  // Colado de um painel, o valor às vezes vem com aspas ou maiúsculas ("Live", "'live'").
+  const mode = env("META_MODE").replace(/^['"`]+|['"`]+$/g, "").toLowerCase();
   if (mode === "live" && env("META_APP_ID") && env("META_APP_SECRET")) return new LiveMeta();
   if (mode === "mock" || process.env.NODE_ENV !== "production") return new MockMeta();
+  if (!warnedOff) {
+    // Só os nomes do que falta, nunca os valores.
+    const missing = [mode !== "live" && "META_MODE=live", !env("META_APP_ID") && "META_APP_ID", !env("META_APP_SECRET") && "META_APP_SECRET"].filter(Boolean);
+    console.warn(`meta: desligado; falta ou não foi reconhecido: ${missing.join(", ")}`);
+    warnedOff = true;
+  }
   return new OffMeta();
 }

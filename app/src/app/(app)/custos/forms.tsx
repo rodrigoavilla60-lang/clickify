@@ -77,7 +77,7 @@ export function ProductCostsForm({ products }: {
             {products.map((p, i) => (
               <tr key={p.name}>
                 <th scope="row" className="max-w-[260px] py-2 pr-3 text-left font-normal">
-                  <span className="block truncate" title={p.name}>{p.name}</span>
+                  <span className="block truncate" title={p.name}><span className="sensitive">{p.name}</span></span>
                   <input type="hidden" name="product" value={p.name} />
                 </th>
                 <td className="py-2 text-right tabular-nums text-muted">{p.sales}</td>

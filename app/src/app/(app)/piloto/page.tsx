@@ -104,7 +104,7 @@ export default async function Piloto() {
                 <li key={c.external_id}>
                   <label className="flex gap-2">
                     <input type="checkbox" name="skip" value={c.external_id} defaultChecked={c.autopilot_skip} className="mt-0.5" />
-                    <span className="min-w-0 break-words">{c.name}{c.status === "PAUSED" && <span className="text-muted"> (pausada)</span>}</span>
+                    <span className="min-w-0 break-words"><span className="sensitive">{c.name}</span>{c.status === "PAUSED" && <span className="text-muted"> (pausada)</span>}</span>
                   </label>
                 </li>
               ))}
@@ -147,7 +147,7 @@ function ActionItem({ a, tz }: { a: ActionRow; tz: string }) {
       <div className="min-w-0 flex-1">
         <p className="text-sm">
           <span className={`mr-2 inline-block rounded-sm bg-surface-2 px-2 py-0.5 text-xs font-medium ${tag.cls}`}>{tag.label}</span>
-          <strong>{what}</strong>: <span className="break-words">{a.name}</span>
+          <strong>{what}</strong>: <span className="sensitive break-words">{a.name}</span>
         </p>
         <p className="mt-0.5 text-sm text-muted">{when(new Date(a.created_at), tz)} · {a.reason}{a.error && <> · {a.error}</>}</p>
       </div>

@@ -11,7 +11,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        {/* Liga o modo privado antes de pintar a tela, para os nomes não aparecerem nem por um instante. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('clickify-privacy')==='on')document.documentElement.dataset.privacy='on'}catch(e){}" }} />
+      </head>
       <body className={`${plex.variable} antialiased`}>{children}</body>
     </html>
   );

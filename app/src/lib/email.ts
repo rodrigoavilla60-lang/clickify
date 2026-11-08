@@ -67,6 +67,13 @@ export async function sendEmail(e: Email): Promise<boolean> {
 
 // Endereço público do app para links em e-mail. Nunca do cabeçalho Host em produção: alguém
 // poderia pedir a recuperação com um Host falso e o link do e-mail apontaria para o site dele.
+// Origem pública para redirecionar dentro do app. Atrás do proxy da Hostinger, req.url traz o
+// endereço interno do servidor (https://0.0.0.0:3000), então em produção vale o APP_URL.
+export function publicOrigin(reqUrl: string): string {
+  const fixed = env("APP_URL").replace(/\/$/, "");
+  return fixed || new URL(reqUrl).origin;
+}
+
 export function appUrl(devHost?: string | null): string {
   const fixed = env("APP_URL") || (env("VERCEL_PROJECT_PRODUCTION_URL") ? `https://${env("VERCEL_PROJECT_PRODUCTION_URL")}` : "");
   if (fixed) return fixed.replace(/\/$/, "");

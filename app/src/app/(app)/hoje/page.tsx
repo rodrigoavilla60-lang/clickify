@@ -89,7 +89,7 @@ function DecisionCard({ d }: { d: Decision }) {
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">
             <span className={tone}>{d.title}</span>
-            {d.kind !== "check" && <>: <span className="break-words">{d.name}</span></>}
+            {d.kind !== "check" && <>: <span className="sensitive break-words">{d.name}</span></>}
           </p>
           <p className="mt-0.5 text-sm text-muted">{d.reason}</p>
         </div>

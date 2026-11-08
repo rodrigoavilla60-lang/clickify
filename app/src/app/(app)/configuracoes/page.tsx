@@ -4,18 +4,24 @@ import { SubmitButton } from "@/components/client";
 import { deleteAccount, logoutEverywhere } from "../../(auth)/actions";
 import { SettingsForm } from "./settings-form";
 import { ChangePasswordForm } from "../../(auth)/password-forms";
+import { SummaryCard } from "./summary-form";
+import { one } from "@/lib/db";
 
 export const metadata = { title: "Configurações" };
 
 export default async function Configuracoes({ searchParams }: { searchParams: Promise<{ excluir?: string }> }) {
   const { user, ws } = await requireWorkspace();
   const sp = await searchParams;
+  const summary = await one<{ daily_summary: boolean }>("select daily_summary from workspaces where id = $1", [ws.id]);
   return (
     <>
       <PageHeader title="Configurações" subtitle="Nome da operação, fuso dos relatórios e a sua conta." />
       <div className="grid max-w-xl gap-6">
         <Card>
           <SettingsForm ws={{ name: ws.name, timezone: ws.timezone }} />
+        </Card>
+        <Card>
+          <SummaryCard on={summary?.daily_summary ?? true} />
         </Card>
         <Card className="space-y-3">
           <h2 className="text-sm font-semibold">Trocar senha</h2>

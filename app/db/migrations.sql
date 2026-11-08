@@ -225,3 +225,12 @@ create table if not exists email_verifications (
   created_at timestamptz not null default now()
 );
 create index if not exists email_verifications_user_idx on email_verifications (user_id);
+
+-- 2026-11-08: resumo diário por e-mail (ligado por padrão; desliga em Configurações).
+alter table workspaces add column if not exists daily_summary boolean not null default true;
+create table if not exists summary_sends (
+  workspace_id uuid not null references workspaces(id) on delete cascade,
+  day date not null,
+  sent_at timestamptz not null default now(),
+  primary key (workspace_id, day)
+);

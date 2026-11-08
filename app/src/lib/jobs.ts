@@ -3,9 +3,10 @@ import { one } from "./db";
 import { syncWorkspace } from "./sync";
 import { purgeMatchData, retryFailed } from "./pixels";
 import { runDueAutopilots } from "./autopilot-run";
+import { runDueSummaries } from "./summary-run";
 
-// Rotinas agendadas. Na Vercel quem chamava era o cron dela; na Hostinger quem chama é o próprio
-// servidor (src/instrumentation.ts), a cada 10 minutos. Cada rotina sabe se já está na hora.
+// Rotinas agendadas. Na Vercel quem chamava era o cron dela; na Hostinger é o cron do hPanel,
+// a cada 10 minutos, em /api/cron/tick. Cada rotina sabe se já está na hora.
 
 // Pega a vez de uma rotina no banco: só um chamador ganha, mesmo com dois processos rodando.
 async function claim(name: string, everyHours: number, note: string): Promise<boolean> {
@@ -35,5 +36,6 @@ export async function runDailyIfDue(now = new Date()) {
 export async function tick(now = new Date()) {
   const daily = await runDailyIfDue(now);
   const autopilot = await runDueAutopilots(now);
-  return { daily, autopilot };
+  const summaries = await runDueSummaries(now);
+  return { daily, autopilot, summaries };
 }

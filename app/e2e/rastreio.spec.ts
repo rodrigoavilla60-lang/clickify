@@ -35,7 +35,7 @@ test.describe("Taxa de rastreio", () => {
 
     // A tela Hoje avisa antes de sugerir mexer nos anúncios
     await page.goto("/hoje");
-    await expect(page.getByRole("list", { name: "Decisões sugeridas" }).getByRole("listitem").first())
+    await expect(page.getByRole("list", { name: "Atenção" }).getByRole("listitem").first())
       .toContainText("Só 60% das 10 vendas dos últimos 7 dias chegaram com origem.");
   });
 });

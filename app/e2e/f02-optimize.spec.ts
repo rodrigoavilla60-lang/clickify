@@ -91,7 +91,7 @@ test.describe("F02 otimizar campanhas pela tabela", () => {
     // A escolha de colunas sobrevive à ordenação e à troca de nível
     await page.getByRole("link", { name: "CTR" }).click();
     await expect(page.getByRole("columnheader", { name: /CTR/ })).toHaveAttribute("aria-sort", "descending");
-    await page.getByRole("link", { name: "Anúncios" }).click();
+    await page.getByRole("link", { name: "Anúncios", exact: true }).click();
     await expect(page.getByRole("columnheader", { name: /CPM/ })).toBeVisible();
   });
 

@@ -31,7 +31,12 @@ export default async function Hoje() {
       </>
     );
   }
-  const decisions: Decision[] = alert ? [alert] : [...(trackingDrop ? [trackingDrop] : []), ...pauses, ...scales].slice(0, 8);
+  // Gasto sem nenhum pedido chegando: o problema é o rastreio, então só esse aviso aparece.
+  // Fora isso, pausas e escaladas ficam em listas separadas: muitas pausas nunca escondem uma escalada.
+  const checks: Decision[] = alert ? [alert] : trackingDrop ? [trackingDrop] : [];
+  const toPause = alert ? [] : pauses;
+  const toScale = alert ? [] : scales;
+  const nothing = checks.length + toPause.length + toScale.length === 0;
   const pilot = await one<{ mode: string }>("select mode from autopilot_settings where workspace_id = $1", [ws.id]);
 
   const t = await totals(ws, from, to);
@@ -49,7 +54,7 @@ export default async function Hoje() {
         (sem despesas fixas). <Link href="/dashboard?p=7d" className="underline">Ver o resumo completo</Link>
       </p>
 
-      {decisions.length === 0 ? (
+      {nothing ? (
         <Card>
           <EmptyState icon={<CircleCheck className="size-8 text-success" />} title="Nada urgente agora">
             Nenhum anúncio passou de {money(limit)} sem vender, e nada tem lucro e vendas suficientes para escalar com segurança.
@@ -57,9 +62,11 @@ export default async function Hoje() {
           </EmptyState>
         </Card>
       ) : (
-        <ol aria-label="Decisões sugeridas" className="grid gap-3">
-          {decisions.map((x) => <DecisionCard key={`${x.kind}-${x.id}`} d={x} />)}
-        </ol>
+        <div className="grid gap-6">
+          {checks.length > 0 && <DecisionList title="Atenção" decisions={checks} />}
+          {toPause.length > 0 && <DecisionList title="Para pausar" hint="gastando sem trazer lucro" decisions={toPause} />}
+          {toScale.length > 0 && <DecisionList title="Para escalar" hint="dando lucro com margem" decisions={toScale} />}
+        </div>
       )}
 
       <details className="mt-6 text-sm text-muted">
@@ -76,6 +83,19 @@ export default async function Hoje() {
         </ul>
       </details>
     </>
+  );
+}
+
+function DecisionList({ title, hint, decisions }: { title: string; hint?: string; decisions: Decision[] }) {
+  return (
+    <section>
+      <h2 className="mb-2 text-sm font-semibold">
+        {title} <span className="font-normal text-muted">({decisions.length}{hint ? `, ${hint}` : ""})</span>
+      </h2>
+      <ol aria-label={title} className="grid gap-3">
+        {decisions.map((x) => <DecisionCard key={`${x.kind}-${x.id}`} d={x} />)}
+      </ol>
+    </section>
   );
 }
 

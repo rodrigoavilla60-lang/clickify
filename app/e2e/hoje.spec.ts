@@ -20,10 +20,13 @@ test.describe("Tela Hoje e menu", () => {
     for (let i = 0; i < 4; i++) await request.post(url, { data: order(`HJ-${i}`, { amount: 400 }) });
     for (let i = 0; i < 6; i++) await request.post(url, { data: { id: `HJ-avulso-${i}`, status: "approved", amount: 20, product: "Avulso" } });
     await page.reload();
-    const list = page.getByRole("list", { name: "Decisões sugeridas" });
-    const scale = list.getByRole("listitem").filter({ hasText: MOCK.campaign.name });
+    // Pausar e escalar ficam em listas separadas: muitas pausas nunca escondem uma escalada.
+    const scales = page.getByRole("list", { name: "Para escalar" });
+    const list = page.getByRole("list", { name: "Para pausar" });
+    const scale = scales.getByRole("listitem").filter({ hasText: MOCK.campaign.name });
     await expect(scale).toContainText("Escalar campanha");
     await expect(list.getByText(/Pausar anúncio/).first()).toBeVisible();
+    await expect(page.getByRole("list", { name: "Atenção" })).toContainText("Conferir o rastreio");
     // O anúncio que vendeu não aparece para pausar
     await expect(list.getByRole("listitem").filter({ hasText: MOCK.ad.name })).toHaveCount(0);
     await axe(page);
@@ -43,7 +46,7 @@ test.describe("Tela Hoje e menu", () => {
     await expect(scale.getByRole("status")).toHaveText("Feito");
     // A próxima sugestão já parte do novo orçamento
     await page.reload();
-    await expect(list.getByRole("listitem").filter({ hasText: MOCK.campaign.name })).toContainText(`de ${target} para`);
+    await expect(scales.getByRole("listitem").filter({ hasText: MOCK.campaign.name })).toContainText(`de ${target} para`);
 
     // Pausar o primeiro sugerido
     const first = list.getByRole("listitem").filter({ hasText: "Pausar anúncio" }).first();

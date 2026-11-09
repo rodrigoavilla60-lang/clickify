@@ -7,7 +7,8 @@ import { siMeta, siTiktok } from "simple-icons";
 
 const tile = "inline-flex shrink-0 items-center justify-center rounded-lg";
 
-// `fit` = quanto do quadrado a logo ocupa. A do Kwai já vem com o fundo laranja dela.
+// `fit` = quanto do quadrado a logo ocupa. As que já vêm com fundo próprio (Kwai, Yampi, Ticto,
+// Perfect Pay, Braip) ocupam o quadrado todo.
 const FILES: Record<string, { src: string; fit: number }> = {
   hotmart: { src: "/logos/hotmart.png", fit: 0.78 },
   kiwify: { src: "/logos/kiwify.svg", fit: 0.7 },
@@ -15,6 +16,12 @@ const FILES: Record<string, { src: string; fit: number }> = {
   taboola: { src: "/logos/taboola.png", fit: 0.8 },
   kwai: { src: "/logos/kwai.png", fit: 1 },
   yampi: { src: "/logos/yampi-icon.png", fit: 1 },
+  perfectpay: { src: "/logos/perfectpay.png", fit: 1 },
+  ticto: { src: "/logos/ticto.png", fit: 1 },
+  cakto: { src: "/logos/cakto.svg", fit: 0.78 },
+  greenn: { src: "/logos/greenn.png", fit: 0.82 },
+  monetizze: { src: "/logos/monetizze.svg", fit: 0.74 },
+  braip: { src: "/logos/braip.png", fit: 1 },
 };
 
 const CUSTOM: Record<string, (s: number) => React.ReactNode> = {
@@ -64,26 +71,9 @@ const CUSTOM: Record<string, (s: number) => React.ReactNode> = {
   ),
 };
 
-// Checkouts sem arquivo de logo: a inicial na cor da marca (não é a logo oficial).
-const MONOGRAM: Record<string, { text: string; bg: string }> = {
-  perfectpay: { text: "PP", bg: "#1f6feb" },
-  ticto: { text: "T", bg: "#111827" },
-  cakto: { text: "C", bg: "#0f9d58" },
-  greenn: { text: "G", bg: "#16a34a" },
-  monetizze: { text: "M", bg: "#e8590c" },
-  braip: { text: "B", bg: "#6d28d9" },
-};
-
 export function PlatformLogo({ id, size = 36 }: { id: string; size?: number }) {
   const box = { width: size, height: size };
   if (CUSTOM[id]) return CUSTOM[id](size);
-  const mono = MONOGRAM[id];
-  if (mono)
-    return (
-      <span aria-hidden className={`${tile} font-bold text-white`} style={{ ...box, background: mono.bg, fontSize: size * (mono.text.length > 1 ? 0.36 : 0.46) }}>
-        {mono.text}
-      </span>
-    );
   const file = FILES[id];
   if (file)
     return (

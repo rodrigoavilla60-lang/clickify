@@ -26,6 +26,8 @@ test.describe("Checkouts novos", () => {
     for (const name of ["Perfect Pay", "Ticto", "Cakto", "Greenn", "Monetizze", "Braip"])
       await expect(page.getByRole("option", { name: `${name} (beta)` })).toBeAttached();
     await axe(page);
+    await page.getByRole("region", { name: "Checkouts que o Clickify recebe" })
+      .screenshot({ path: process.env.LOGOS_SHOT || ".data/checkouts-logos.png" });
 
     // Ticto: token no corpo
     const ticto = await newHook(page, "ticto", "Ticto loja", "tok-ticto");

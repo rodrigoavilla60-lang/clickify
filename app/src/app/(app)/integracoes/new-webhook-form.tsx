@@ -6,7 +6,10 @@ import { SubmitButton } from "@/components/client";
 import { PLATFORMS, type CheckoutPlatform } from "@/lib/platforms";
 import { createWebhook, type WebhookState } from "../actions";
 
-const ORDER: CheckoutPlatform[] = ["shopify", "kiwify", "hotmart", "yampi", "eduzz", "generic", "capture"];
+const ORDER: CheckoutPlatform[] = [
+  "shopify", "kiwify", "hotmart", "yampi", "eduzz", "perfectpay", "ticto", "cakto", "greenn", "monetizze", "braip",
+  "generic", "capture",
+];
 
 export function NewWebhookForm({ proven }: { proven: string[] }) {
   const [state, action] = useActionState<WebhookState, FormData>(createWebhook, {});

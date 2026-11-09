@@ -9,7 +9,8 @@ import {
 } from "./normalize";
 import { findClickAttribution } from "./track";
 import {
-  normalizeEduzz, normalizeHotmart, normalizeKiwify, normalizeYampi, signatureOk, type CheckoutPlatform,
+  bodySecretOk, normalizeBraip, normalizeCakto, normalizeEduzz, normalizeGreenn, normalizeHotmart, normalizeKiwify,
+  normalizeMonetizze, normalizePerfectPay, normalizeTicto, normalizeYampi, parseForm, signatureOk, type CheckoutPlatform,
 } from "./checkouts";
 
 interface WebhookRow {
@@ -28,6 +29,9 @@ function dedupeKey(platform: CheckoutPlatform, payload: Record<string, unknown>,
 }
 
 export const MAX_BODY = 256 * 1024;
+
+// Checkouts que podem mandar o postback como formulário em vez de JSON.
+const FORM_PLATFORMS = new Set<CheckoutPlatform>(["monetizze", "braip"]);
 
 // Checkouts que já entregaram uma venda aprovada nesta conta: neles o selo "beta" some.
 // "Simular uma venda" grava como generic, então não conta.
@@ -127,13 +131,18 @@ export async function handleWebhook(token: string, raw: string, headers: Headers
     return { status: 401, body: { error: "assinatura inválida" } };
 
   let payload: Record<string, unknown>;
+  const form = (headers.get("content-type") ?? "").includes("application/x-www-form-urlencoded");
   try {
-    payload = JSON.parse(raw);
+    // Monetizze e Braip mandam como formulário; os outros, JSON.
+    payload = form ? parseForm(raw) : JSON.parse(raw);
   } catch {
-    return { status: 400, body: { error: "JSON inválido" } };
+    if (!FORM_PLATFORMS.has(hook.platform)) return { status: 400, body: { error: "JSON inválido" } };
+    payload = parseForm(raw);
   }
   if (typeof payload !== "object" || payload === null || Array.isArray(payload))
     return { status: 400, body: { error: "o corpo precisa ser um objeto JSON" } };
+  if (!bodySecretOk(hook.platform, hook.signing_secret, payload))
+    return { status: 401, body: { error: "token inválido" } };
 
   const dedupe = dedupeKey(hook.platform, payload, raw, headers);
   const inserted = await query<{ id: string }>(
@@ -164,7 +173,8 @@ export async function handleWebhook(token: string, raw: string, headers: Headers
     } else {
       const normalizers = {
         generic: normalizeGeneric, kiwify: normalizeKiwify, hotmart: normalizeHotmart,
-        yampi: normalizeYampi, eduzz: normalizeEduzz,
+        yampi: normalizeYampi, eduzz: normalizeEduzz, perfectpay: normalizePerfectPay, ticto: normalizeTicto,
+        cakto: normalizeCakto, greenn: normalizeGreenn, monetizze: normalizeMonetizze, braip: normalizeBraip,
       } as const;
       const n = normalizers[hook.platform](payload);
       // null = evento que não é pedido (carrinho abandonado, produto, cliente...).

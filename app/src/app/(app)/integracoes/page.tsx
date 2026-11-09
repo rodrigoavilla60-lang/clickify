@@ -21,6 +21,12 @@ const SUPPORTED: { id: string; label: string; note?: string }[] = [
   { id: "hotmart", label: "Hotmart" },
   { id: "yampi", label: "Yampi" },
   { id: "eduzz", label: "Eduzz" },
+  { id: "perfectpay", label: "Perfect Pay" },
+  { id: "ticto", label: "Ticto" },
+  { id: "cakto", label: "Cakto" },
+  { id: "greenn", label: "Greenn" },
+  { id: "monetizze", label: "Monetizze" },
+  { id: "braip", label: "Braip" },
   { id: "cartpanda", label: "Cartpanda", note: "em breve" },
   { id: "generic", label: "Outro checkout (webhook)" },
 ];

@@ -266,3 +266,9 @@ create table if not exists spy_refs (
   created_at timestamptz not null default now()
 );
 create index if not exists spy_refs_ws_idx on spy_refs (workspace_id, created_at desc);
+
+-- 2026-11-09: checkouts Perfect Pay, Ticto, Cakto, Greenn, Monetizze e Braip.
+alter table webhooks drop constraint if exists webhooks_platform_check;
+alter table webhooks add constraint webhooks_platform_check
+  check (platform in ('shopify','generic','kiwify','hotmart','yampi','eduzz','capture',
+                      'perfectpay','ticto','cakto','greenn','monetizze','braip'));

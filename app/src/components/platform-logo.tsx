@@ -64,9 +64,26 @@ const CUSTOM: Record<string, (s: number) => React.ReactNode> = {
   ),
 };
 
+// Checkouts sem arquivo de logo: a inicial na cor da marca (não é a logo oficial).
+const MONOGRAM: Record<string, { text: string; bg: string }> = {
+  perfectpay: { text: "PP", bg: "#1f6feb" },
+  ticto: { text: "T", bg: "#111827" },
+  cakto: { text: "C", bg: "#0f9d58" },
+  greenn: { text: "G", bg: "#16a34a" },
+  monetizze: { text: "M", bg: "#e8590c" },
+  braip: { text: "B", bg: "#6d28d9" },
+};
+
 export function PlatformLogo({ id, size = 36 }: { id: string; size?: number }) {
   const box = { width: size, height: size };
   if (CUSTOM[id]) return CUSTOM[id](size);
+  const mono = MONOGRAM[id];
+  if (mono)
+    return (
+      <span aria-hidden className={`${tile} font-bold text-white`} style={{ ...box, background: mono.bg, fontSize: size * (mono.text.length > 1 ? 0.36 : 0.46) }}>
+        {mono.text}
+      </span>
+    );
   const file = FILES[id];
   if (file)
     return (

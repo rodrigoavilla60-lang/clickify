@@ -2,7 +2,10 @@
 // porque a tela de criar webhook (componente de navegador) também usa.
 // Os caminhos de menu de cada plataforma mudam com frequência: os textos avisam isso.
 
-export type CheckoutPlatform = "shopify" | "kiwify" | "hotmart" | "yampi" | "eduzz" | "generic" | "capture";
+export type CheckoutPlatform =
+  | "shopify" | "kiwify" | "hotmart" | "yampi" | "eduzz"
+  | "perfectpay" | "ticto" | "cakto" | "greenn" | "monetizze" | "braip"
+  | "generic" | "capture";
 
 export interface PlatformInfo {
   label: string;
@@ -60,6 +63,69 @@ export const PLATFORMS: Record<CheckoutPlatform, PlatformInfo> = {
       "No Developers da Eduzz, crie uma configuração de webhook com a URL acima.",
       "Marque os eventos de Fatura: paga, aguardando pagamento, cancelada, expirada, reembolsada e chargeback.",
       "Na tela Segurança, gere uma chave secreta e use neste webhook.",
+    ],
+  },
+  perfectpay: {
+    label: "Perfect Pay",
+    beta: true,
+    secret: { label: "Public token da Perfect Pay", help: "Fica na tela de criação do webhook, em Segurança → Public token." },
+    steps: [
+      "Na Perfect Pay, abra Ferramentas → Webhook - Vendas e crie um webhook.",
+      "Cole a URL acima e escolha o formato PerfectPay.",
+      "Marque os eventos: aprovado, aguardando pagamento, cancelado, recusado, devolvido e chargeback.",
+      "Copie o Public token (em Segurança) e use neste webhook.",
+    ],
+  },
+  ticto: {
+    label: "Ticto",
+    beta: true,
+    secret: { label: "Token do webhook na Ticto", help: "A Ticto mostra o token na tela do webhook." },
+    steps: [
+      "Na Ticto, abra Integrações → Webhook e crie um webhook novo.",
+      "Cole a URL acima, escolha a versão 2.0 e o formato JSON.",
+      "Marque todos os eventos (ou pelo menos Venda Realizada, Pix e Boleto gerados, Recusada, Reembolso e Chargeback).",
+      "Copie o token que a Ticto mostrar e use neste webhook.",
+    ],
+  },
+  cakto: {
+    label: "Cakto",
+    beta: true,
+    secret: { label: "Secret do webhook na Cakto", help: "A Cakto mostra o secret ao criar o webhook." },
+    steps: [
+      "Na Cakto, abra Integrações → Webhooks e crie um webhook novo.",
+      "Cole a URL acima e marque os eventos: compra aprovada, compra recusada, Pix gerado, boleto gerado, reembolso e chargeback.",
+      "Copie o secret do webhook e use aqui. Dá para mandar um evento de teste para conferir.",
+    ],
+  },
+  greenn: {
+    label: "Greenn",
+    beta: true,
+    secret: null,
+    steps: [
+      "Na Greenn, abra o produto → Entrega → Sistemas externos → Webhooks (Webhook 2.0).",
+      "Cole a URL acima e marque os eventos de venda: aguardando pagamento, paga, recusada, reembolsada e chargeback.",
+      "A Greenn não manda uma chave para conferir a origem: a URL deste webhook é a proteção. Não compartilhe.",
+    ],
+  },
+  monetizze: {
+    label: "Monetizze",
+    beta: true,
+    secret: { label: "Chave única do postback", help: "Fica em Ferramentas → Postback, na Monetizze." },
+    steps: [
+      "Na Monetizze, abra Ferramentas → Postback e crie uma configuração nova.",
+      "Cole a URL acima, escolha o formato JSON (o formato de formulário também funciona) e marque os eventos de venda.",
+      "Copie a chave única que aparece na mesma tela e use neste webhook.",
+    ],
+  },
+  braip: {
+    label: "Braip",
+    beta: true,
+    secret: { label: "Chave do postback na Braip", help: "Em Ferramentas → Postback → Documentação (é diferente do token da API)." },
+    steps: [
+      "Na Braip, abra Ferramentas → Postback e crie uma configuração nova.",
+      "Cole a URL acima e marque todos os eventos de venda (aprovado, pendente, cancelado, chargeback e reembolsado).",
+      "Copie a chave de autenticação em Postback → Documentação e use neste webhook.",
+      "A Braip não publica o formato fora da conta: confira se a 1ª venda real aparece certinha em Vendas.",
     ],
   },
   generic: {

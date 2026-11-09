@@ -243,3 +243,26 @@ create table if not exists rate_limits (
   reset_at timestamptz not null
 );
 create index if not exists rate_limits_reset_idx on rate_limits (reset_at);
+
+-- 2026-11-08: Espiar anúncios. Concorrentes acompanhados e anúncios guardados como referência.
+create table if not exists spy_competitors (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references workspaces(id) on delete cascade,
+  name text not null,
+  page_id text,            -- página do Facebook (abre todos os anúncios dela)
+  query text,              -- sem a página: busca pelo nome
+  created_at timestamptz not null default now()
+);
+create index if not exists spy_competitors_ws_idx on spy_competitors (workspace_id, created_at desc);
+create table if not exists spy_refs (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references workspaces(id) on delete cascade,
+  url text not null,       -- link do anúncio na Biblioteca do Meta
+  title text not null,
+  niche text,
+  format text check (format in ('video','image','carousel')),
+  started_on date,         -- "no ar desde", como a biblioteca mostra
+  notes text,
+  created_at timestamptz not null default now()
+);
+create index if not exists spy_refs_ws_idx on spy_refs (workspace_id, created_at desc);

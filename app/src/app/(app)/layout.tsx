@@ -1,4 +1,4 @@
-import { BarChart3, Bot, Cable, Calculator, CircleCheck, CreditCard, Megaphone, Receipt, Store, Sun } from "lucide-react";
+import { BarChart3, Bot, Cable, Telescope, Calculator, CircleCheck, CreditCard, Megaphone, Receipt, Store, Sun } from "lucide-react";
 import { requireWorkspace } from "@/lib/auth";
 import { one } from "@/lib/db";
 import { NavLink } from "@/components/client";
@@ -13,6 +13,7 @@ const NAV = [
   { href: "/piloto", label: "Piloto automático", icon: Bot },
   { href: "/dashboard", label: "Resumo", icon: BarChart3 },
   { href: "/campanhas", label: "Campanhas", icon: Megaphone },
+  { href: "/espiar", label: "Espiar anúncios", icon: Telescope },
   { href: "/vendas", label: "Vendas", icon: Receipt },
   { href: "/custos", label: "Custos", icon: Calculator },
   { href: "/integracoes", label: "Conexões", icon: Cable, also: ["/contas", "/utms", "/pixel", "/tracking"] },

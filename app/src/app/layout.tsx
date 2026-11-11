@@ -14,7 +14,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
         {/* Liga o modo privado antes de pintar a tela, para os nomes não aparecerem nem por um instante. */}
-        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('clickify-privacy')==='on')document.documentElement.dataset.privacy='on'}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('clickify-privacy')==='on')document.documentElement.dataset.privacy='on';if(localStorage.getItem('clickify-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}" }} />
       </head>
       <body className={`${plex.variable} antialiased`}>{children}</body>
     </html>

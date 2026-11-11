@@ -239,14 +239,16 @@ export async function addPixel(_: PixelState, form: FormData): Promise<PixelStat
   const { ws } = await requireWorkspace();
   const name = String(form.get("name") ?? "").trim();
   const pixelId = String(form.get("pixel_id") ?? "").replace(/\s/g, "");
-  const token = String(form.get("token") ?? "").trim();
+  // Ao copiar do Gerenciador de Eventos, o token pode vir com quebra de linha
+  // ou espaços invisíveis. Eles não fazem parte do token e devem ser removidos.
+  const token = String(form.get("token") ?? "").replace(/\s/g, "");
   const testCode = String(form.get("test_code") ?? "").trim() || null;
   const hookId = String(form.get("webhook") ?? "") || null;
   const values = { name, pixel_id: pixelId, test_code: testCode ?? "", webhook: hookId ?? "" };
   const fail = (error: string): PixelState => ({ error, values });
   if (name.length < 2 || name.length > 60) return fail("Dê um nome de 2 a 60 caracteres (ex.: Pixel da loja).");
   if (!validPixelId(pixelId)) return fail("O ID do pixel tem só números, de 10 a 20 dígitos. Ele aparece no Gerenciador de Eventos.");
-  if (token.length < 30 || /\s/.test(token)) return fail("Cole o token de acesso inteiro, gerado em Configurações do pixel > API de Conversões.");
+  if (token.length < 30) return fail("O token ficou incompleto. Copie novamente o token inteiro em Configurações do pixel > API de Conversões.");
   if (testCode && !/^[A-Za-z0-9]{3,20}$/.test(testCode)) return fail("O código de teste tem letras e números (ex.: TEST12345).");
   if (hookId && !(await one("select 1 from webhooks where id = $1 and workspace_id = $2", [hookId, ws.id])))
     return fail("Escolha um checkout da lista.");

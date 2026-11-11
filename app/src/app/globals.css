@@ -113,3 +113,26 @@ html[data-privacy="on"] .sensitive {
   border-radius: 3px;
   user-select: none;
 }
+
+html[data-theme="dark"] {
+  --c-frame: #101c1b;
+  --c-bg: #172523;
+  --c-surface: #1d302d;
+  --c-surface-2: #28413d;
+  --c-border: #385650;
+  --c-border-input: #6f9b91;
+  --c-text: #e6f4ef;
+  --c-text-muted: #a9c4bc;
+  --c-accent: #5bd0b1;
+  --c-on-accent: #09211e;
+  --c-danger: #ff9aa4;
+  --c-success: #66d7b5;
+  --c-warning: #ffc27d;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body::before {
+  background:
+    linear-gradient(180deg, rgb(16 28 27 / 0.94), rgb(16 28 27 / 0.98)),
+    url("/fundo.jpg") center / cover no-repeat;
+}

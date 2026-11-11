@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
-import { Check, Copy, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Check, Copy, Eye, EyeOff, Loader2, Moon, Sun } from "lucide-react";
 import { buttonClass } from "./ui";
 
 export function SubmitButton({ children, variant = "primary", className = "" }: {
@@ -328,6 +328,27 @@ export function PrivacyToggle() {
       title={on ? "Mostrar nomes" : "Esconder nomes"}
       className="flex size-9 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-text">
       <Icon aria-hidden className="size-5" />
+    </button>
+  );
+}
+
+// Tema por navegador: cada cliente pode escolher claro ou escuro sem alterar a operação.
+export function ThemeToggle() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => setDark(document.documentElement.dataset.theme === "dark"), []);
+  const toggle = () => {
+    const next = !dark;
+    setDark(next);
+    if (next) document.documentElement.dataset.theme = "dark";
+    else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem("clickify-theme", next ? "dark" : "light"); } catch { /* navegador sem armazenamento */ }
+  };
+  return (
+    <button type="button" onClick={toggle} aria-pressed={dark}
+      aria-label={dark ? "Modo escuro ligado: usar modo claro" : "Ativar modo escuro"}
+      title={dark ? "Usar modo claro" : "Ativar modo escuro"}
+      className="flex size-9 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-text">
+      {dark ? <Sun aria-hidden className="size-5" /> : <Moon aria-hidden className="size-5" />}
     </button>
   );
 }

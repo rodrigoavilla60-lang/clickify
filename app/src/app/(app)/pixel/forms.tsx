@@ -31,7 +31,7 @@ export function NewPixelForm({ hooks }: { hooks: { id: string; name: string }[] 
         <Label htmlFor="px-test">Código de teste (opcional)</Label>
         <Input id="px-test" name="test_code" defaultValue={v.test_code} autoComplete="off" placeholder="Ex.: TEST12345" aria-describedby="px-test-help" />
         <p id="px-test-help" className="mt-1 text-xs text-muted">
-          Da aba &quot;Eventos de teste&quot;. Com ele, os eventos aparecem lá para conferir. Apague quando terminar de testar.
+          Cole o código gerado na aba &quot;Eventos de teste&quot; (não escreva um texto manual). Com ele, os eventos aparecem lá para conferir. Apague quando terminar de testar.
         </p>
       </div>
       <div>

@@ -4,7 +4,7 @@ import type { User, Workspace } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { money } from "@/lib/format";
 import { progress, shortMoney, TIERS } from "@/lib/milestones";
-import { Dropdown, PrivacyToggle } from "./client";
+import { Dropdown, PrivacyToggle, ThemeToggle } from "./client";
 import { Logo } from "./logo";
 import { logout } from "../app/(auth)/actions";
 
@@ -34,6 +34,7 @@ export async function TopBar({ user, ws }: { user: User; ws: Workspace }) {
         <Logo size="xl" />
       </Link>
       <div className="flex items-center justify-end gap-2">
+      <ThemeToggle />
       <PrivacyToggle />
       <Dropdown label={`Conquistas. ${label}. Faturado até agora: ${money(p.total)}`} summary={
         <>

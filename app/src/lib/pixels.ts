@@ -153,14 +153,12 @@ export async function sendTestEvent(workspaceId: string, pixelRowId: string, ema
 export async function checkPixel(pixelId: string, token: string): Promise<string | null> {
   if (meta().mode === "mock") return null;
   if (meta().mode === "off") return META_OFF_MESSAGE;
-  try {
-    const res = await fetch(`${GRAPH}/${pixelId}?fields=id,name&access_token=${encodeURIComponent(token)}`, {
-      cache: "no-store", signal: AbortSignal.timeout(10_000),
-    });
-    if (res.ok) return null;
-    const body = await res.json().catch(() => ({}));
-    return body?.error?.message ?? `Meta respondeu ${res.status}`;
-  } catch (e) {
-    return `Sem resposta do Meta: ${(e as Error).message}`;
-  }
+  // O token gerado em Gerenciador de Eventos é um token específico da API de
+  // Conversões. Ele deve ser usado no POST /{pixel_id}/events; a consulta GET
+  // do objeto do pixel pode retornar "The access token could not be decrypted"
+  // mesmo quando o token é válido para enviar eventos. A validação de verdade
+  // acontece no envio do evento de teste, depois que o pixel é salvo.
+  void pixelId;
+  void token;
+  return null;
 }

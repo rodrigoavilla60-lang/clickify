@@ -19,6 +19,13 @@ const FILTERS = [
   { key: "sem-utm", label: "Não atribuídas" },
 ];
 
+const PAYMENT_LABEL: Record<string, string> = {
+  pix: "Pix",
+  card: "Cartão",
+  boleto: "Boleto",
+  other: "Outros",
+};
+
 export default async function Vendas({ searchParams }: { searchParams: Promise<{ p?: string; s?: string; q?: string; ver?: string; por?: string }> }) {
   const { ws } = await requireWorkspace();
   const sp = await searchParams;
@@ -91,13 +98,14 @@ export default async function Vendas({ searchParams }: { searchParams: Promise<{
           <EmptyState title="Nada com esses filtros">Tente outro período ou limpe a busca.</EmptyState>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-sm">
+            <table className="w-full min-w-[860px] text-sm">
               <thead className="border-b border-border text-left text-xs text-muted">
                 <tr>
                   <th scope="col" className="px-4 py-3 font-medium">Quando</th>
                   <th scope="col" className="px-4 py-3 font-medium">Pedido</th>
                   <th scope="col" className="px-4 py-3 font-medium">Status</th>
                   <th scope="col" className="px-4 py-3 text-right font-medium">Valor</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Pagamento</th>
                   <th scope="col" className="px-4 py-3 font-medium">Origem</th>
                 </tr>
               </thead>
@@ -111,6 +119,7 @@ export default async function Vendas({ searchParams }: { searchParams: Promise<{
                     </td>
                     <td className="px-4 py-3"><StatusBadge status={r.status} /></td>
                     <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">{money(Number(r.amount_cents), r.currency)}</td>
+                    <td className="whitespace-nowrap px-4 py-3">{r.payment_method ? PAYMENT_LABEL[r.payment_method] ?? r.payment_method : "—"}</td>
                     <td className="max-w-[320px] px-4 py-3">
                       {r.campaign_external_id ? (
                         <>

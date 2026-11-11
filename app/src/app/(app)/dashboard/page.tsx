@@ -310,6 +310,7 @@ function PaymentCard({ rows }: { rows: PaymentSlice[] }) {
           <thead className="text-left text-xs text-muted">
             <tr>
               <th scope="col" className="pb-2 font-medium">Forma</th>
+              <th scope="col" className="pb-2 text-right font-medium">Pedidos</th>
               <th scope="col" className="pb-2 text-right font-medium">Faturamento</th>
               <th scope="col" className="pb-2 text-right font-medium" title="Dos pedidos já decididos, quantos foram pagos">Aprovação</th>
             </tr>
@@ -318,6 +319,7 @@ function PaymentCard({ rows }: { rows: PaymentSlice[] }) {
             {list.map((r) => (
               <tr key={r.key}>
                 <th scope="row" className="py-2 text-left font-normal">{PAY_LABEL[r.key] ?? r.key}</th>
+                <td className="py-2 text-right tabular-nums" title={r.pending ? `${r.pending} pendente(s)` : undefined}>{int(r.sales + r.pending)}{r.pending ? <span className="ml-1 text-xs text-muted">({r.pending} pend.)</span> : null}</td>
                 <td className="py-2 text-right tabular-nums">{money(r.revenue)}</td>
                 <td className="py-2 text-right tabular-nums">{r.decided ? percent(r.approved / r.decided) : "—"}</td>
               </tr>

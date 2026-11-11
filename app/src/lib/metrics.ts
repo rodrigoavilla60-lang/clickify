@@ -161,7 +161,7 @@ export async function dailySeries(ws: Workspace, from: string, to: string, f: Fi
 
 // ---------------- Quebras do Resumo: produto, fonte, forma de pagamento ----------------
 export interface Slice { key: string; sales: number; revenue: number }
-export interface PaymentSlice extends Slice { approved: number; decided: number } // decided = aprovadas + recusadas
+export interface PaymentSlice extends Slice { approved: number; decided: number; pending: number } // decided = aprovadas + recusadas
 
 export async function breakdowns(ws: Workspace, from: string, to: string, f: Filters = {}) {
   const of = orderFilter(f, 5);
@@ -185,7 +185,8 @@ export async function breakdowns(ws: Workspace, from: string, to: string, f: Fil
        count(*) filter (where ${approvedIn}) as sales,
        coalesce(sum(o.amount_cents) filter (where ${approvedIn}), 0) as revenue,
        count(*) filter (where (o.ordered_at at time zone $2)::date between $3 and $4 and o.status in ('approved','refunded','chargeback')) as approved,
-       count(*) filter (where (o.ordered_at at time zone $2)::date between $3 and $4 and o.status <> 'pending') as decided
+       count(*) filter (where (o.ordered_at at time zone $2)::date between $3 and $4 and o.status <> 'pending') as decided,
+       count(*) filter (where (o.ordered_at at time zone $2)::date between $3 and $4 and o.status = 'pending') as pending
      from orders o where o.workspace_id = $1${of.sql}
      group by 1 order by 1`,
     args,
@@ -194,7 +195,7 @@ export async function breakdowns(ws: Workspace, from: string, to: string, f: Fil
   return {
     products: products.map(slice),
     sources: sources.map(slice),
-    payments: payments.map((r) => ({ ...slice(r as never), approved: n(r.approved), decided: n(r.decided) })) as PaymentSlice[],
+    payments: payments.map((r) => ({ ...slice(r as never), approved: n(r.approved), decided: n(r.decided), pending: n(r.pending) })) as PaymentSlice[],
   };
 }
 

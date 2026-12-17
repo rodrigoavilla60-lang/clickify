@@ -10,13 +10,13 @@ alter table ad_insights_daily add column if not exists initiate_checkout bigint 
 -- 2026-11-01: checkouts brasileiros e modo "capturar" (guarda o evento para escrever o adaptador depois).
 alter table webhooks drop constraint if exists webhooks_platform_check;
 alter table webhooks add constraint webhooks_platform_check
-  check (platform in ('shopify','generic','kiwify','hotmart','yampi','eduzz','capture'));
+  check (platform in ('shopify','generic','kiwify','hotmart','yampi','eduzz','capture')) not valid;
 
 -- 2026-11-01: forma de pagamento, para "vendas por forma de pagamento" e taxa de aprovação.
 alter table orders add column if not exists payment_method text;
 alter table orders drop constraint if exists orders_payment_method_check;
 alter table orders add constraint orders_payment_method_check
-  check (payment_method is null or payment_method in ('pix','card','boleto','other'));
+  check (payment_method is null or payment_method in ('pix','card','boleto','other')) not valid;
 
 -- 2026-11-01: lucro real (pacote 1). Imposto sobre o anúncio, custo por produto e despesas fixas.
 alter table workspaces add column if not exists ad_tax_bps integer not null default 0;
@@ -267,8 +267,11 @@ create table if not exists spy_refs (
 );
 create index if not exists spy_refs_ws_idx on spy_refs (workspace_id, created_at desc);
 
+-- NOT VALID nas constraints: linha antiga fora da lista nunca derruba a abertura do banco
+-- (foi o erro de producao 2026-12-17, webhook wiapy). Vale para inserts/updates novos.
 -- 2026-11-09: checkouts Perfect Pay, Ticto, Cakto, Greenn, Monetizze e Braip.
 alter table webhooks drop constraint if exists webhooks_platform_check;
 alter table webhooks add constraint webhooks_platform_check
   check (platform in ('shopify','generic','kiwify','hotmart','yampi','eduzz','capture',
-                      'perfectpay','ticto','cakto','greenn','monetizze','braip'));
+                      'perfectpay','ticto','cakto','greenn','monetizze','braip',
+                      'wiapy','kirvano','lastlink','hubla','assiny')) not valid;

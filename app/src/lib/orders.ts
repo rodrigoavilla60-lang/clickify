@@ -10,7 +10,7 @@ import {
 import { findClickAttribution } from "./track";
 import {
   bodySecretOk, normalizeBraip, normalizeCakto, normalizeEduzz, normalizeGreenn, normalizeHotmart, normalizeKiwify,
-  normalizeMonetizze, normalizePerfectPay, normalizeTicto, normalizeYampi, parseForm, signatureOk, type CheckoutPlatform,
+  normalizeMonetizze, normalizePerfectPay, normalizeTicto, normalizeWiapy, normalizeYampi, parseForm, signatureOk, type CheckoutPlatform,
 } from "./checkouts";
 
 interface WebhookRow {
@@ -174,7 +174,7 @@ export async function handleWebhook(token: string, raw: string, headers: Headers
       const normalizers = {
         generic: normalizeGeneric, kiwify: normalizeKiwify, hotmart: normalizeHotmart,
         yampi: normalizeYampi, eduzz: normalizeEduzz, perfectpay: normalizePerfectPay, ticto: normalizeTicto,
-        cakto: normalizeCakto, greenn: normalizeGreenn, monetizze: normalizeMonetizze, braip: normalizeBraip,
+        cakto: normalizeCakto, greenn: normalizeGreenn, monetizze: normalizeMonetizze, braip: normalizeBraip, wiapy: normalizeWiapy,
       } as const;
       const n = normalizers[hook.platform](payload);
       // null = evento que não é pedido (carrinho abandonado, produto, cliente...).

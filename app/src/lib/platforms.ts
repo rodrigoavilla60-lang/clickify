@@ -4,7 +4,7 @@
 
 export type CheckoutPlatform =
   | "shopify" | "kiwify" | "hotmart" | "yampi" | "eduzz"
-  | "perfectpay" | "ticto" | "cakto" | "greenn" | "monetizze" | "braip"
+  | "perfectpay" | "ticto" | "cakto" | "greenn" | "monetizze" | "braip" | "wiapy"
   | "generic" | "capture";
 
 export interface PlatformInfo {
@@ -126,6 +126,16 @@ export const PLATFORMS: Record<CheckoutPlatform, PlatformInfo> = {
       "Cole a URL acima e marque todos os eventos de venda (aprovado, pendente, cancelado, chargeback e reembolsado).",
       "Copie a chave de autenticação em Postback → Documentação e use neste webhook.",
       "A Braip não publica o formato fora da conta: confira se a 1ª venda real aparece certinha em Vendas.",
+    ],
+  },
+  wiapy: {
+    label: "Wiapy",
+    beta: true,
+    secret: null,
+    steps: [
+      "Na Wiapy, abra a área de Webhooks/integrações e crie um webhook novo.",
+      "Cole a URL acima e marque os eventos de venda aprovada, pendente, recusada, reembolso e chargeback.",
+      "Vincule os produtos que entram no rastreio e salve.",
     ],
   },
   generic: {

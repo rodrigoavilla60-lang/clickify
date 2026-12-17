@@ -16,7 +16,10 @@ async function open(): Promise<Db> {
   let db: Db;
   if (url) {
     const { Pool } = await import("pg");
-    const pool = new Pool({ connectionString: url, max: 5 });
+    // O driver pg nao suporta channel_binding (Neon) e pendura ate timeout: remove.
+    const clean = url.replace(/([?&])channel_binding=[^&]*&?/, "$1").replace(/[?&]$/, "");
+    const pool = new Pool({ connectionString: clean, max: 5, connectionTimeoutMillis: 10000, keepAlive: true });
+    pool.on("error", (e) => console.error("pool pg:", e.message));
     db = {
       async query<T>(sql: string, params: unknown[] = []) {
         return (await pool.query(sql, params)).rows as T[];
@@ -40,7 +43,12 @@ async function open(): Promise<Db> {
       },
     };
   }
-  await migrate(db);
+  try {
+    await migrate(db);
+  } catch (e) {
+    // Falha de migracao nao pode derrubar toda requisicao: segue com o schema existente.
+    console.error("migrate falhou (seguindo com schema atual):", e);
+  }
   return db;
 }
 
@@ -59,7 +67,8 @@ async function migrate(db: Db) {
 }
 
 export function getDb(): Promise<Db> {
-  g.__db ??= open();
+  // Nao cachear promessa rejeitada: falha transitoria nao envenena a instancia.
+  g.__db ??= open().catch((e) => { g.__db = undefined; throw e; });
   return g.__db;
 }
 

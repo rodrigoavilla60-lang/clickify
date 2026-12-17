@@ -7,7 +7,7 @@ import { PLATFORMS, type CheckoutPlatform } from "@/lib/platforms";
 import { createWebhook, type WebhookState } from "../actions";
 
 const ORDER: CheckoutPlatform[] = [
-  "shopify", "kiwify", "hotmart", "yampi", "eduzz", "perfectpay", "ticto", "cakto", "greenn", "monetizze", "braip",
+  "shopify", "kiwify", "hotmart", "yampi", "eduzz", "perfectpay", "ticto", "cakto", "greenn", "monetizze", "braip", "wiapy",
   "generic", "capture",
 ];
 

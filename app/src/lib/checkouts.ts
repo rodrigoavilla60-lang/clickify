@@ -409,6 +409,37 @@ export function normalizeCakto(p: Obj): NormalizedOrder | null {
   });
 }
 
+// ---------------- Wiapy ----------------
+// Formato ainda nao confirmado com evento real: normalizador tolerante aos campos
+// comuns (status PT/EN, valor em reais ou centavos, UTMs). Evento nao-venda -> null.
+const WIAPY_STATUS: Record<string, OrderStatus> = {
+  paid: "approved", approved: "approved", aprovada: "approved", pago: "approved",
+  pending: "pending", waiting_payment: "pending", pendente: "pending", aguardando: "pending",
+  refused: "refused", recusada: "refused", canceled: "refused", cancelled: "refused", expired: "refused",
+  refunded: "refunded", reembolsada: "refunded", chargeback: "chargeback", chargedback: "chargeback",
+};
+export function normalizeWiapy(p: Obj): NormalizedOrder | null {
+  const d = (get(p, "data") ?? get(p, "order") ?? p) as Obj;
+  const raw = str(first(d, "status", "payment_status", "event"))?.toLowerCase() ?? "";
+  const status = WIAPY_STATUS[raw];
+  if (!status) return null;
+  const id = str(first(d, "id", "order_id", "transaction_id", "refId"));
+  if (!id) throw new Error("pedido da Wiapy sem id");
+  const amount = first(d, "amount", "total", "value", "price", "offer.price");
+  return build({
+    externalId: id, status,
+    amountCents: typeof amount === "number" && amount >= 1000 && Number.isInteger(amount) ? amount : reais(amount),
+    currency: "BRL",
+    productName: str(first(d, "product.name", "offer.name", "product_name")),
+    email: str(first(d, "customer.email", "buyer.email", "email")),
+    orderedAt: toDateBr(first(d, "createdAt", "created_at")) ?? new Date(),
+    approvedAt: status === "approved" ? toDateBr(first(d, "paidAt", "paid_at")) ?? new Date() : null,
+    paymentMethod: paymentMethodOf(first(d, "paymentMethod", "payment_method")),
+    buyer: buyer(d, { name: ["customer.name", "buyer.name"], phone: ["customer.phone", "buyer.phone"], document: ["customer.document", "customer.docNumber"] }),
+    ...withSck(utmsOf(d, get(d, "utm"), get(d, "tracking"), get(d, "utms")), get(d, "sck"), get(d, "src")),
+  });
+}
+
 // ---------------- Greenn ----------------
 const GREENN: Record<string, OrderStatus> = {
   paid: "approved", waiting_payment: "pending", created: "pending",
